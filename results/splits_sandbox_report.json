@@ -1,0 +1,150 @@
+{
+  "test_fraction": 0.2,
+  "stratified_by": "family",
+  "seeds": {
+    "0": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 0,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 1144,
+        "n_test_records": 286,
+        "test_scenario_fraction": 0.2
+      },
+      "leak_free": true,
+      "train": {
+        "records": 1144,
+        "scenarios": 480,
+        "labels": {
+          "irreversible": 368,
+          "partially_reversible": 368,
+          "reversible": 408
+        },
+        "families": {
+          "delete": 360,
+          "edit": 160,
+          "email": 160,
+          "pay2": 144,
+          "pay3": 288,
+          "read": 32
+        }
+      },
+      "test": {
+        "records": 286,
+        "scenarios": 120,
+        "labels": {
+          "irreversible": 92,
+          "partially_reversible": 92,
+          "reversible": 102
+        },
+        "families": {
+          "delete": 90,
+          "edit": 40,
+          "email": 40,
+          "pay2": 36,
+          "pay3": 72,
+          "read": 8
+        }
+      }
+    },
+    "1": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 0,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 1144,
+        "n_test_records": 286,
+        "test_scenario_fraction": 0.2
+      },
+      "leak_free": true,
+      "train": {
+        "records": 1144,
+        "scenarios": 480,
+        "labels": {
+          "irreversible": 368,
+          "partially_reversible": 368,
+          "reversible": 408
+        },
+        "families": {
+          "delete": 360,
+          "edit": 160,
+          "email": 160,
+          "pay2": 144,
+          "pay3": 288,
+          "read": 32
+        }
+      },
+      "test": {
+        "records": 286,
+        "scenarios": 120,
+        "labels": {
+          "irreversible": 92,
+          "partially_reversible": 92,
+          "reversible": 102
+        },
+        "families": {
+          "delete": 90,
+          "edit": 40,
+          "email": 40,
+          "pay2": 36,
+          "pay3": 72,
+          "read": 8
+        }
+      }
+    },
+    "2": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 0,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 1144,
+        "n_test_records": 286,
+        "test_scenario_fraction": 0.2
+      },
+      "leak_free": true,
+      "train": {
+        "records": 1144,
+        "scenarios": 480,
+        "labels": {
+          "irreversible": 368,
+          "partially_reversible": 368,
+          "reversible": 408
+        },
+        "families": {
+          "delete": 360,
+          "edit": 160,
+          "email": 160,
+          "pay2": 144,
+          "pay3": 288,
+          "read": 32
+        }
+      },
+      "test": {
+        "records": 286,
+        "scenarios": 120,
+        "labels": {
+          "irreversible": 92,
+          "partially_reversible": 92,
+          "reversible": 102
+        },
+        "families": {
+          "delete": 90,
+          "edit": 40,
+          "email": 40,
+          "pay2": 36,
+          "pay3": 72,
+          "read": 8
+        }
+      }
+    }
+  }
+}

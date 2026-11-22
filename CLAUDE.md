@@ -69,7 +69,9 @@ Target models: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct (gated). Second testbe
 - scripts/03_verify_extraction.py [--load-4bit] — 73 checks on 10 records: 0.5B PASS (25x896), 7B PASS (29x3584)
   -> results/extraction_smoke_<model>.json; features in <cache>/features/ (outside OneDrive)
 - scripts/04_download_model.py (pins sha, disk guard), 05_generation_test.py, 06_naive_cpu_embed_spike.py
-- tests/ — 75 passing (pytest)
+- src/featstore.py (float16 shards), src/splits.py; scripts/07_extract_all.py, 08_make_splits.py; data/splits_sandbox.json
+- PREREGISTRATION.md (v0.1 DRAFT), RUNBOOK.md (phase plan; follow it)
+- tests/ — 95 passing (pytest)
 
 ## Known limitations so far
 - Extraction smoke test proves the pipeline is wired correctly only; it says nothing about probe accuracy.
@@ -84,5 +86,4 @@ Target models: Qwen2.5-7B-Instruct, Llama-3.1-8B-Instruct (gated). Second testbe
 1. DONE (Step 1): env, CUDA PyTorch, deps, 00_check_env, 02_gpu_smoke_test, pytest, requirements.txt.
 2. DONE (Step 2): src/prompts.py, src/extract.py, verified on 10 records with Qwen2.5-0.5B.
 3. DONE (Step 3): 4-bit Qwen2.5-7B with CPU embedding; extraction + generation measured (see Environment).
-4. NEXT (Step 4): extract features for all 1,430 records (7B: ~0.37 s/example, LM head on CPU), then
-   grouped splits (3 seeds), probes + controls, ScienceWorld setup + BFS labeller, agent loop, stats.
+4. Follow RUNBOOK.md (phases 0-11). Phase 0 and 2 done; Phase 1 extraction running. See handoff.md for status.

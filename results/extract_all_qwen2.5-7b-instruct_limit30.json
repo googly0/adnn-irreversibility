@@ -1,0 +1,49 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "config": {
+    "layers_compute": "4-bit NF4, bf16 compute",
+    "lm_head": "cpu, never called",
+    "features_computed_in": "float32 from bf16 hidden states",
+    "features_stored_as": "float16",
+    "seed": 0,
+    "decoding": "none (single forward pass per record)",
+    "shard_size": 10,
+    "data": "data/sandbox_pairs.jsonl",
+    "limit": 30
+  },
+  "n_records": 30,
+  "n_states_incl_embeddings": 29,
+  "hidden_size_from_config": 3584,
+  "shards_total": 3,
+  "shards_extracted_this_run": 3,
+  "shards_skipped_already_saved": 0,
+  "all_finite_after_float16": true,
+  "shape_ok": true,
+  "ids_match_dataset": true,
+  "labels_match_dataset": true,
+  "max_abs_activation_float32_this_run": 264.25,
+  "float16_max_representable": 65504,
+  "load_seconds": 32.4,
+  "wall_seconds_extraction": 12.4,
+  "seconds_per_example_mean_this_run": 0.4103,
+  "gpu_peak_used_mib": 4984.5,
+  "gpu_total_mib": 6140.5,
+  "gpu_headroom_mib_at_peak": 1156.0,
+  "baseline_file": "results/vram_baseline.json",
+  "features_location": "<cache>/features/feats_qwen2.5-7b-instruct_limit30_NNNN.npz",
+  "recheck": {
+    "rechecked_indices": [
+      0,
+      7,
+      14,
+      22,
+      29
+    ],
+    "max_abs_diff_vs_saved": 0.0
+  },
+  "labels_count": {
+    "irreversible": 10,
+    "partially_reversible": 10,
+    "reversible": 10
+  }
+}

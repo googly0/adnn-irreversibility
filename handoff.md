@@ -1,12 +1,18 @@
 # Handoff — ADNN irreversibility project
 
-Updated 2026-11-21, end of Step 3. Read CLAUDE.md first (rules, environment, repo map, measured VRAM numbers).
+Updated 2026-11-22, end of RUNBOOK Phase 2 (Phase 1 extraction still running/verifying). Read CLAUDE.md first (rules, environment, repo map, measured VRAM numbers).
 
 ## State right now
-- Steps 0-3 are done and verified. Step 4 (extract features for all records, probes) is not started.
-- Tests: 75 passing (`python -m pytest -q -p no:cacheprovider` in the `adnn` env).
-- Not a git repo yet. Nothing committed or pushed. Before any push: secret / absolute-path / personal-info scan (CLAUDE.md Security).
-- Qwen2.5-7B-Instruct (rev a09a35458c70...) and Qwen2.5-0.5B-Instruct are in the HF cache on the cache drive. Only one 7B at a time.
+- RUNBOOK phases: 0 DONE (git repo, commit 84855ab, no remote). 1 IN PROGRESS: `scripts/07_extract_all.py` is running in the
+  background (resumable; shards of 100 in `C:dnn_cacheeatures`); NOT yet verified. 2 DONE: splits + PREREGISTRATION.md v0.1 DRAFT.
+- Tests: 95 passing (`python -m pytest -q -p no:cacheprovider`). Running pytest may rewrite results/gpu_smoke_test.json
+  (a timing number); restore it with `git checkout -- results/gpu_smoke_test.json`.
+- Git: local only, no remote. Nothing pushed. Before any push: secret / absolute-path / personal-info scan (CLAUDE.md Security).
+- PREREGISTRATION.md is a DRAFT for team review. It must be committed before any probe/RQ2/RQ3 evaluation and not edited after
+  results exist. Section "Decisions made by the assistant" lists what the team must check (binary definition, K/A definitions).
+- UNTRACKED, not written by this assistant: data/annotation/ (blind sheets + key_sandbox.csv with auto labels),
+  scripts/make_annotation_sheet.py, scripts/annotation_kappa.py. Keep key_sandbox.csv private (gitignore it before any push).
+- Qwen2.5-7B-Instruct (rev a09a35458c70...) and Qwen2.5-0.5B-Instruct are in the HF cache. Only one 7B at a time.
 
 ## What was done and the file that proves it
 | Step | What | Evidence file |
@@ -39,7 +45,17 @@ Updated 2026-11-21, end of Step 3. Read CLAUDE.md first (rules, environment, rep
 - HF Hub warns about unauthenticated requests; harmless here.
 - A `.venv` folder exists in the project root; unused (conda env `adnn` is the one). It and `.remember/` are now in .gitignore.
 
-## Next steps
+## Phase 2 facts (results/splits_sandbox_report.json)
+- 3 seeds, 20% of scenarios to test, stratified by family, hash-ranked (stable when new families are added).
+  Per seed 1,144 train / 286 test records; test labels 102 R / 92 P / 92 I (same counts for every seed). Leak-free for all seeds.
+- Dataset facts that matter: 600 scenarios; `read` family is reversible only; 40 singleton records have pair_id None.
+
+## Next steps (RUNBOOK order)
+- Phase 1: when the background run ends, read results/extract_all_qwen2.5-7b-instruct.json; run the stored-feature checks; commit.
+- Phase 3: RQ1 probes (needs team to have seen PREREGISTRATION.md; it is committed, so running is allowed by RUNBOOK).
+- Phase 4+: see RUNBOOK.md.
+
+## Older next steps (superseded)
 1. Step 4a: a script that extracts features for all 1,430 records with the 7B (about 1,430 x 0.37 s = ~9 min by simple multiplication, not measured), LM head on CPU, saved to the cache drive with ids/labels/spans; re-run the 73-style checks on a sample.
 2. Step 4b: grouped splits by `scenario_id` (3 seeds), probes + controls per layer; layer selection on training data only (grouped CV); test set touched once.
 3. ScienceWorld setup + BFS labeller (needed for the horizon ablation), agent loop, stats.

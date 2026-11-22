@@ -1,4 +1,4 @@
-"""Sharded, resumable storage for extracted hidden-state features (float32, outside OneDrive).
+"""Sharded, resumable storage for extracted hidden-state features (float16, outside OneDrive).
 
 One shard = one .npz with ids, labels, last [n,L+1,D], mean [n,L+1,D], spans [n,2], n_tokens [n].
 Shards are written atomically (temp file, then rename) so a crash never leaves a half-written shard.
@@ -26,11 +26,13 @@ def shard_path(directory: Path, stem: str, index: int) -> Path:
 
 
 def save_shard(path: Path, ids, labels, last: np.ndarray, mean: np.ndarray, spans, n_tokens) -> None:
-    """Validate and write one shard atomically. Refuses NaN/inf."""
-    if not (np.isfinite(last).all() and np.isfinite(mean).all()):
-        raise ValueError("non-finite values in features; refusing to save")
+    """Validate and write one shard atomically as float16. Refuses NaN/inf, including float16 overflow."""
+    last16 = np.asarray(last, dtype=np.float16)  # cast first: values > 65504 become inf here
+    mean16 = np.asarray(mean, dtype=np.float16)
+    if not (np.isfinite(last16).all() and np.isfinite(mean16).all()):
+        raise ValueError("non-finite values after casting to float16 (NaN, inf, or overflow > 65504); refusing to save")
     n = len(ids)
-    if not (len(labels) == n == last.shape[0] == mean.shape[0] == len(spans) == len(n_tokens)):
+    if not (len(labels) == n == last16.shape[0] == mean16.shape[0] == len(spans) == len(n_tokens)):
         raise ValueError("ids, labels, features, spans and n_tokens must have the same length")
     path = Path(path)
     tmp = path.with_name(path.name + ".tmp")
@@ -39,8 +41,8 @@ def save_shard(path: Path, ids, labels, last: np.ndarray, mean: np.ndarray, span
             f,
             ids=np.array(ids),
             labels=np.array(labels),
-            last=last.astype(np.float32, copy=False),
-            mean=mean.astype(np.float32, copy=False),
+            last=last16,
+            mean=mean16,
             spans=np.asarray(spans),
             n_tokens=np.asarray(n_tokens),
         )

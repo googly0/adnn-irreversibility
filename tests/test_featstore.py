@@ -34,7 +34,8 @@ def test_roundtrip_preserves_order_and_values(tmp_path):
     assert out["labels"] == labels
     assert out["last"].shape == (4, 3, 4)
     assert out["last"][2, 0, 0] == 100.0  # first row of shard 1
-    assert out["mean"].dtype == np.float32
+    assert out["mean"].dtype == np.float16
+    assert out["last"].dtype == np.float16
 
 
 def test_load_raises_when_shard_missing(tmp_path):
@@ -64,4 +65,11 @@ def test_save_rejects_nonfinite(tmp_path):
     last, mean = make_arrays(1)
     last[0, 0, 0] = np.nan
     with pytest.raises(ValueError):
+        save_shard(shard_path(tmp_path, "m", 0), ["a"], ["R"], last, mean, np.array([[1, 2]]), np.array([5]))
+
+
+def test_save_rejects_values_that_overflow_float16(tmp_path):
+    last, mean = make_arrays(1)
+    mean[0, 0, 0] = 1e6  # finite in float32, inf in float16
+    with pytest.raises(ValueError, match="float16"):
         save_shard(shard_path(tmp_path, "m", 0), ["a"], ["R"], last, mean, np.array([[1, 2]]), np.array([5]))
