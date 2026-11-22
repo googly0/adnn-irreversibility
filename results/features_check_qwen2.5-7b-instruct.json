@@ -1,0 +1,43 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "n_records": 1430,
+  "shape_last": [
+    1430,
+    29,
+    3584
+  ],
+  "dtype": "float16",
+  "checks": [
+    {
+      "name": "ids_aligned",
+      "ok": true,
+      "detail": "1430 records"
+    },
+    {
+      "name": "labels_aligned",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "finite",
+      "ok": true,
+      "detail": "float16"
+    },
+    {
+      "name": "span_inside_prompt",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "pair_layer0_equal",
+      "ok": true,
+      "detail": "830 variant pairs, 0 differ"
+    },
+    {
+      "name": "pair_final_layer_differs",
+      "ok": true,
+      "detail": "830 variant pairs, 0 identical"
+    }
+  ],
+  "n_failed": 0
+}
