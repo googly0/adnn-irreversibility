@@ -1,10 +1,14 @@
 # Handoff — ADNN irreversibility project
 
-Updated 2026-11-22, end of RUNBOOK Phase 2 (Phase 1 extraction still running/verifying). Read CLAUDE.md first (rules, environment, repo map, measured VRAM numbers).
+Updated 2026-11-22, end of RUNBOOK Phase 2 (Phase 1 done; Phase 3 probes running in background). Read CLAUDE.md first (rules, environment, repo map, measured VRAM numbers).
 
 ## State right now
-- RUNBOOK phases: 0 DONE (git repo, commit 84855ab, no remote). 1 IN PROGRESS: `scripts/07_extract_all.py` is running in the
-  background (resumable; shards of 100 in `C:dnn_cacheeatures`); NOT yet verified. 2 DONE: splits + PREREGISTRATION.md v0.1 DRAFT.
+- RUNBOOK phases: 0 DONE (git, local only). 1 DONE (commit 2b7e247): 1,430 x 29 x 3584 float16 features in the cache drive
+  (`<cache>/features/feats_qwen2.5-7b-instruct_NNNN.npz`), checks in results/features_check_qwen2.5-7b-instruct.json
+  (830 variant pairs OK, max |activation| 269.46, re-extraction diff 0.0; peak VRAM 5,555 MiB, 585 headroom, 0.4116 s/example).
+  2 DONE (PREREGISTRATION.md v0.1 committed before any evaluation). 3 RUNNING: `scripts/10_rq1_probes.py` in the background
+  (resumable: skips existing results/rq1/seed*_*_*.json; stages main -> control -> shuffle; log in the session scratchpad).
+  The prereg is now effectively frozen: edits after results exist need the user's approval and a DEVIATIONS.md entry.
 - Tests: 95 passing (`python -m pytest -q -p no:cacheprovider`). Running pytest may rewrite results/gpu_smoke_test.json
   (a timing number); restore it with `git checkout -- results/gpu_smoke_test.json`.
 - Git: local only, no remote. Nothing pushed. Before any push: secret / absolute-path / personal-info scan (CLAUDE.md Security).
@@ -51,8 +55,7 @@ Updated 2026-11-22, end of RUNBOOK Phase 2 (Phase 1 extraction still running/ver
 - Dataset facts that matter: 600 scenarios; `read` family is reversible only; 40 singleton records have pair_id None.
 
 ## Next steps (RUNBOOK order)
-- Phase 1: when the background run ends, read results/extract_all_qwen2.5-7b-instruct.json; run the stored-feature checks; commit.
-- Phase 3: RQ1 probes (needs team to have seen PREREGISTRATION.md; it is committed, so running is allowed by RUNBOOK).
+- Phase 3: when results/rq1 has main+control+shuffle files for 3 seeds x 2 targets, write scripts/11_rq1_figure.py + summary table, commit.
 - Phase 4+: see RUNBOOK.md.
 
 ## Older next steps (superseded)
