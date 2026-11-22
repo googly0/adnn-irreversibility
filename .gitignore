@@ -1,0 +1,22 @@
+# large or regenerable outputs (kept OUT of this OneDrive folder, see README later)
+results/hidden_states/
+*.npy
+*.npz
+*.safetensors
+*.bin
+# python
+__pycache__/
+.pytest_cache/
+*.pyc
+# secrets and local settings
+.env
+*.token
+# local environments and tool session state
+.venv/
+.remember/
+# leftovers
+adnn-irreversibility-step0/
+*.zip
+
+# results files that embed local absolute paths (regenerate locally; fix scripts/00_check_env.py before sharing)
+results/env_check.json

@@ -1,0 +1,18 @@
+{
+  "python": "3.12.16",
+  "ok": true,
+  "torch": "2.15.0+cu132",
+  "torch_cuda_build": "13.2",
+  "cuda_available": true,
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "compute_capability": "8.9",
+  "vram_free_gb_at_start": 4.96,
+  "vram_total_gb": 6.0,
+  "bf16_supported": true,
+  "fp16_matmul_tflops": 1.5,
+  "matmul_finite": true,
+  "bitsandbytes": "0.50.2",
+  "nf4_relative_error": 0.0918,
+  "nf4_weight_bytes": 524288,
+  "fp16_weight_bytes": 2097152
+}

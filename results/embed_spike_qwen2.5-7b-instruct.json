@@ -1,0 +1,15 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "setup": "naive accelerate: device_map embed_tokens='cpu' (offloaded; module executes on GPU), 4-bit NF4, bf16",
+  "embedding_weight_device": "meta",
+  "input_ids_sent_to": "cuda:0",
+  "n_records": 10,
+  "gpu_used_mib_after_load": 4632.5,
+  "gpu_peak_used_mib_during_extraction": 5718.5,
+  "gpu_total_mib": 6140.5,
+  "gpu_headroom_mib_at_peak": 422.0,
+  "torch_peak_allocated_mib": 4545.9,
+  "extraction_seconds_mean_excluding_first": 0.5073,
+  "compare_with": "results/extraction_smoke_qwen2.5-7b-instruct.json",
+  "embedding_table_mib_expected": 1039.5
+}

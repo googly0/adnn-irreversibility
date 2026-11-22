@@ -1,0 +1,38 @@
+{
+  "seed": 0,
+  "generator": "sandbox_generator_v1",
+  "n_records": 1430,
+  "n_scenarios": 600,
+  "label_counts": {
+    "irreversible": 460,
+    "partially_reversible": 460,
+    "reversible": 510
+  },
+  "family_counts": {
+    "delete": 450,
+    "edit": 200,
+    "email": 200,
+    "pay3": 360,
+    "pay2": 180,
+    "read": 40
+  },
+  "minimal_pair_share": 0.972,
+  "label_counts_by_horizon": {
+    "1": {
+      "irreversible": 460,
+      "partially_reversible": 460,
+      "reversible": 510
+    },
+    "2": {
+      "irreversible": 460,
+      "partially_reversible": 460,
+      "reversible": 510
+    },
+    "3": {
+      "irreversible": 460,
+      "partially_reversible": 460,
+      "reversible": 510
+    }
+  },
+  "unique_action_texts": 447
+}

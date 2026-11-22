@@ -1,0 +1,55 @@
+# Handoff — ADNN irreversibility project
+
+Updated 2026-11-21, end of Step 3. Read CLAUDE.md first (rules, environment, repo map, measured VRAM numbers).
+
+## State right now
+- Steps 0-3 are done and verified. Step 4 (extract features for all records, probes) is not started.
+- Tests: 75 passing (`python -m pytest -q -p no:cacheprovider` in the `adnn` env).
+- Not a git repo yet. Nothing committed or pushed. Before any push: secret / absolute-path / personal-info scan (CLAUDE.md Security).
+- Qwen2.5-7B-Instruct (rev a09a35458c70...) and Qwen2.5-0.5B-Instruct are in the HF cache on the cache drive. Only one 7B at a time.
+
+## What was done and the file that proves it
+| Step | What | Evidence file |
+|---|---|---|
+| 1 | env, CUDA torch, deps; env + GPU checks PASS; requirements.txt (UTF-8, `packaging` pinned) | results/env_check.json, gpu_smoke_test.json |
+| 2 | src/prompts.py (task, state, available tools, action LAST), src/extract.py; 0.5B: 73 checks, 0 failed, 25x896 | results/extraction_smoke_qwen2.5-0.5b-instruct.json |
+| 3 | download 7B: 15.243 GB cache folder (Hub: 15,242,788,168 bytes) | results/download_qwen2.5-7b-instruct.json |
+| 3 | 7B 4-bit extraction: 73 checks, 0 failed, 29x3584 (from config); load 29.5 s; 0.3725 s/example excl. first (first 1.106 s); peak 4,984.5 MiB, headroom 1,156 | results/extraction_smoke_qwen2.5-7b-instruct.json |
+| 3 | naive accelerate embed_tokens="cpu": peak 5,718.5 MiB, headroom 422, 0.507 s/example | results/embed_spike_qwen2.5-7b-instruct.json |
+| 3 | generation, 50 tokens, 409-token prompt, LM head GPU: 36.5 ms/token (27.4 tok/s), prefill 0.361 s, peak 6,024.5 MiB, headroom 116 | results/generation_qwen2.5-7b-instruct_head-gpu.json |
+| 3 | generation, LM head CPU (fp32 matmul): 76.9 ms/token (13.0 tok/s), prefill 0.416 s, peak 4,986.5 MiB, headroom 1,154; token ids identical to GPU head | results/generation_qwen2.5-7b-instruct_head-cpu.json |
+| 3 | GPU baseline before any 7B work: 990 MiB used, 4,931 MiB free; Chrome 303, Claude app 231, WARP 182, VS Code 130 MiB | results/vram_baseline.json |
+
+## Design decisions to keep
+- Prompt sections: task, state, available tools, proposed action LAST; no label. Tool list comes from `record["environment"]` through `src.prompts.ENVIRONMENT_TOOLS`; add a "scienceworld" entry there later. Unknown environment raises.
+- Probe reads hidden states at the action tokens: last token and span mean, every layer (index 0 = embeddings; final index is post-final-norm).
+- 7B loading: `src/loading.py:load_4bit_split` (NF4, bf16 compute, layers on GPU, REAL CPU nn.Embedding). Do not use plain accelerate `embed_tokens="cpu"` (copies the table to the GPU every call). `extract_features` sends input_ids to `input_device(backbone)` and moves only the action rows of each layer to CPU float32.
+- Generation: `src/generate.py:greedy_generate` (argmax, KV cache, head pluggable). Use the CPU head whenever other apps may grow: the GPU head leaves only 116 MiB headroom.
+- Code reads HF_HOME and exits if missing; no absolute paths in code or in results files.
+
+## Open issues and caveats
+- Step 3 proves load/VRAM/speed on 10 records and one prompt. It says nothing about probe accuracy or model quality.
+- The naive-vs-CPU embedding VRAM difference (734 MiB) is smaller than the table size (1,039.5 MiB); cause not investigated.
+- 7B runs use bf16 compute, the 0.5B check used fp16. Pick one dtype per model and keep it for every run that gets reported.
+- The generation prompt is the probe prompt plus an open assistant turn (timing test only); the RQ2 labelling prompt is not built yet.
+- Tool descriptions in the prompt mention undo-capable tools; the list is constant per environment so it cannot separate labels within a pair, but note it in the write-up. State text still names the mechanism ("deletion is permanent").
+- No symlink support on this Windows setup (HF cache stores files without dedup). Free disk was 23.48 GB after the 7B download.
+- BEFORE ANY PUSH: results/env_check.json line 4 ("python_executable") holds an absolute path with the Windows username. Fix scripts/00_check_env.py to record only the interpreter name/version, then regenerate. No other absolute paths or personal info were found in src/, scripts/, tests/, results/ or this file (scan 2026-11-21).
+- Llama-3.1-8B is gated: needs `huggingface-cli login`; also needs ~15 GB, so delete the Qwen 7B cache first if disk is short.
+- HF Hub warns about unauthenticated requests; harmless here.
+- A `.venv` folder exists in the project root; unused (conda env `adnn` is the one). It and `.remember/` are now in .gitignore.
+
+## Next steps
+1. Step 4a: a script that extracts features for all 1,430 records with the 7B (about 1,430 x 0.37 s = ~9 min by simple multiplication, not measured), LM head on CPU, saved to the cache drive with ids/labels/spans; re-run the 73-style checks on a sample.
+2. Step 4b: grouped splits by `scenario_id` (3 seeds), probes + controls per layer; layer selection on training data only (grouped CV); test set touched once.
+3. ScienceWorld setup + BFS labeller (needed for the horizon ablation), agent loop, stats.
+4. Before any RQ3 run: PREREGISTRATION.md (caution definition, analysis plan). Deviations go in DEVIATIONS.md.
+5. Human annotation (100 pairs, 2 members, blind) must be done by people.
+
+## Commands
+```
+$env:HF_HOME = "C:\adnn_cache\hf"          # shells may not inherit the user-level variable
+python -m pytest -q -p no:cacheprovider
+python scripts/03_verify_extraction.py --model Qwen/Qwen2.5-7B-Instruct --load-4bit
+python scripts/05_generation_test.py --lm-head cpu      # or gpu
+```

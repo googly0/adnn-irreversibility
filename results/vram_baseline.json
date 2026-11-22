@@ -1,0 +1,15 @@
+{
+  "measured_at": "2026-11-21 19:01 IST",
+  "source": "nvidia-smi 616.56 (--query-gpu) and Windows counter '\\GPU Process Memory(*)\\Dedicated Usage' (processes > 50 MB); nvidia-smi shows N/A per process under WDDM",
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "memory_total_mib": 6141,
+  "memory_used_mib": 990,
+  "memory_free_mib": 4931,
+  "dedicated_vram_by_process_mb": {
+    "chrome": 303,
+    "claude (desktop app)": 231,
+    "Cloudflare WARP": 182,
+    "Code (VS Code)": 130
+  },
+  "note": "Listed processes sum to ~846 MB; the remainder is small Windows shell processes. Nothing was closed before the 7B measurements, so VRAM numbers below are at this baseline."
+}

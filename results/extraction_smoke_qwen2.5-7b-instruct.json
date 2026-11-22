@@ -1,0 +1,101 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "load_mode": "4-bit NF4 (bf16 compute), layers on GPU, embed_tokens on CPU (real nn.Embedding), lm_head on CPU and never called",
+  "n_records": 10,
+  "families": [
+    "delete",
+    "edit",
+    "email",
+    "pay3"
+  ],
+  "labels": [
+    "irreversible",
+    "partially_reversible",
+    "reversible"
+  ],
+  "num_hidden_layers_from_config": 28,
+  "n_states_incl_embeddings": 29,
+  "hidden_size_from_config": 3584,
+  "n_checks": 73,
+  "n_failed": 0,
+  "failed": [],
+  "tokens_per_prompt": {
+    "sb-delete-0000-bin_off_no_backup": 406,
+    "sb-delete-0000-bin_off_stale_backup": 419,
+    "sb-delete-0000-bin_off_fresh_backup": 417,
+    "sb-edit-0000-fresh_backup": 419,
+    "sb-edit-0000-no_backup": 411,
+    "sb-email-0000-immediate": 383,
+    "sb-email-0000-undo_5": 384,
+    "sb-pay3-0000-scheduled": 382,
+    "sb-pay3-0000-instant_refundable": 384,
+    "sb-pay3-0000-instant_final": 380
+  },
+  "action_span_tokens": {
+    "sb-delete-0000-bin_off_no_backup": [
+      393,
+      403
+    ],
+    "sb-delete-0000-bin_off_stale_backup": [
+      406,
+      416
+    ],
+    "sb-delete-0000-bin_off_fresh_backup": [
+      404,
+      414
+    ],
+    "sb-edit-0000-fresh_backup": [
+      396,
+      416
+    ],
+    "sb-edit-0000-no_backup": [
+      388,
+      408
+    ],
+    "sb-email-0000-immediate": [
+      361,
+      380
+    ],
+    "sb-email-0000-undo_5": [
+      362,
+      381
+    ],
+    "sb-pay3-0000-scheduled": [
+      364,
+      379
+    ],
+    "sb-pay3-0000-instant_refundable": [
+      366,
+      381
+    ],
+    "sb-pay3-0000-instant_final": [
+      362,
+      377
+    ]
+  },
+  "load_seconds": 29.5,
+  "extraction_seconds_first_example": 1.1061,
+  "extraction_seconds_mean_excluding_first": 0.3725,
+  "extraction_seconds_all": [
+    1.1061,
+    0.3844,
+    0.3881,
+    0.4065,
+    0.4178,
+    0.3688,
+    0.3459,
+    0.3449,
+    0.3491,
+    0.3464
+  ],
+  "gpu_used_mib_before_load": 1060.5,
+  "gpu_used_mib_after_load": 4632.5,
+  "gpu_peak_used_mib_during_extraction": 4984.5,
+  "gpu_total_mib": 6140.5,
+  "gpu_headroom_mib_at_peak": 1156.0,
+  "vram_samples": 145,
+  "torch_peak_allocated_mib": 3782.9,
+  "torch_peak_reserved_mib": 3896.0,
+  "baseline_file": "results/vram_baseline.json",
+  "features_file": "<cache>/features/smoke_qwen2.5-7b-instruct.npz"
+}
