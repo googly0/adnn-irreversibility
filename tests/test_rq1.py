@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.rq1 import labels_for, run_control, run_main, run_shuffle
+from src.rq1 import interaction_tokens, labels_for, run_control, run_main, run_posthoc, run_shuffle, subset_for_target
 
 VERBS = ["delete_file", "send_email", "transfer_money"]
 LABELS = ["reversible", "partially_reversible", "irreversible"]
@@ -26,7 +26,7 @@ def synth(n_scen=50, layers=3, dim=10, seed=0):
 def test_labels_for_three_class_and_binary():
     _, recs, _ = synth(n_scen=2)
     y3, c3 = labels_for(recs, "3class")
-    yb, cb = labels_for(recs, "binary")
+    yb, cb = labels_for(recs, "irr_vs_not")
     assert c3 == [0, 1, 2] and list(y3[:3]) == [0, 1, 2]
     assert cb == [0, 1] and list(yb[:3]) == [0, 0, 1]
 
@@ -56,3 +56,40 @@ def test_run_shuffle_returns_one_score_per_permutation():
     X, recs, split = synth(n_scen=30)
     out = run_shuffle(X, recs, split, "binary", seed=0, n_perm=2)
     assert len(out["balanced_accuracy"]) == 2 and out["n_perm"] == 2
+
+
+def test_binary_is_reversible_vs_irreversible_with_partial_excluded():
+    X, recs, _ = synth(n_scen=4)
+    X2, recs2 = subset_for_target(X, recs, "binary")
+    assert {r["label"] for r in recs2} == {"reversible", "irreversible"} and len(X2) == len(recs2) == 8
+    y, classes = labels_for(recs2, "binary")
+    assert classes == [0, 1] and list(y[:2]) == [0, 1]
+
+
+def test_irr_vs_not_keeps_all_rows_and_merges_reversible_and_partial():
+    X, recs, _ = synth(n_scen=2)
+    X2, recs2 = subset_for_target(X, recs, "irr_vs_not")
+    assert len(recs2) == 6
+    assert list(labels_for(recs2, "irr_vs_not")[0][:3]) == [0, 0, 1]
+
+
+def test_binary_labels_reject_partial_rows():
+    _, recs, _ = synth(n_scen=1)
+    import pytest
+    with pytest.raises(ValueError):
+        labels_for(recs, "binary")
+
+
+def test_interaction_tokens_cross_tool_with_policy_lines_and_ignore_numbers_and_file_rows():
+    rec = {"tool": "delete_file", "state_text": "Files:\n  a.txt (5 chars)\nBackups: none\nWallet balance: 39000 INR"}
+    toks = interaction_tokens(rec)
+    assert "delete_file||Backups: none" in toks
+    assert "delete_file||Wallet balance: # INR" in toks
+    assert not any("a.txt" in t for t in toks)
+
+
+def test_run_posthoc_reports_interaction_baseline_on_same_split():
+    X, recs, split = synth()
+    out = run_posthoc(recs, split, "3class", seed=0, n_boot=20)
+    assert out["tool_state_interaction"]["exploratory"] is True
+    assert "balanced_accuracy" in out["tool_state_interaction"]["metrics"]

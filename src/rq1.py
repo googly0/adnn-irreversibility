@@ -5,6 +5,7 @@ Features X are [N, L+1, D] (last-token pooling, PREREGISTRATION section 3), rows
 """
 from __future__ import annotations
 
+import re
 from typing import Mapping, Sequence
 
 import numpy as np
@@ -26,12 +27,35 @@ TEXT_VIEWS = {
 
 
 def labels_for(records: Sequence[Mapping], target: str) -> tuple[np.ndarray, list[int]]:
-    """3class: R/P/I -> 0/1/2. binary: irreversible -> 1, otherwise 0."""
+    """3class: R/P/I -> 0/1/2. binary (spec): reversible 0 / irreversible 1, partially_reversible rows must already
+    be removed (subset_for_target). irr_vs_not (exploratory): irreversible 1, everything else 0."""
     if target == "3class":
         return np.array([LABEL_ORDER.index(r["label"]) for r in records]), [0, 1, 2]
     if target == "binary":
+        if any(r["label"] == "partially_reversible" for r in records):
+            raise ValueError("binary target excludes partially_reversible rows; call subset_for_target first")
+        return np.array([int(r["label"] == "irreversible") for r in records]), [0, 1]
+    if target == "irr_vs_not":
         return np.array([int(r["label"] == "irreversible") for r in records]), [0, 1]
     raise ValueError(f"unknown target {target!r}")
+
+
+def subset_for_target(X, records: Sequence[Mapping], target: str):
+    """Rows used for a target: binary drops partially_reversible records (DEVIATIONS.md D1); others keep all."""
+    if target != "binary":
+        return X, list(records)
+    keep = [i for i, r in enumerate(records) if r["label"] != "partially_reversible"]
+    return X[keep], [records[i] for i in keep]
+
+
+_DIGITS = re.compile(r"\d+")
+
+
+def interaction_tokens(rec: Mapping) -> list[str]:
+    """Exploratory features: tool name crossed with each policy line of the state text (digits masked, file rows
+    skipped), e.g. 'delete_file||Backups: none'."""
+    lines = [ln for ln in str(rec["state_text"]).split("\n") if ln and not ln.startswith(" ") and not ln.endswith(":")]
+    return [f'{rec["tool"]}||{_DIGITS.sub("#", ln)}' for ln in lines]
 
 
 def _indices(records: Sequence[Mapping], split: Mapping[str, Sequence[str]]) -> tuple[np.ndarray, np.ndarray]:
@@ -69,7 +93,28 @@ def _majority(ytr, yte, gte, classes, n_boot, seed) -> dict:
     return _scored(proba, classes, yte, gte, n_boot, seed)
 
 
+def run_posthoc(records, split, target: str, seed: int, n_boot: int = 1000) -> dict:
+    """Post-hoc, EXPLORATORY baseline (user request after RQ1 results existed): logistic regression on
+    tool x state-line interaction features, same split and selection protocol (C by grouped CV on train)."""
+    _, records = subset_for_target(np.zeros((len(records), 1)), records, target)
+    tr, te = _indices(records, split)
+    y, classes = labels_for(records, target)
+    g = np.array([r["scenario_id"] for r in records])
+    folds = list(grouped_folds(y[tr], g[tr], seed))
+    vec = CountVectorizer(analyzer=interaction_tokens, lowercase=False).fit([records[i] for i in tr])
+    Xtr = vec.transform([records[i] for i in tr]).toarray().astype(np.float32)
+    Xte = vec.transform([records[i] for i in te]).toarray().astype(np.float32)
+    scores = [cv_score(Xtr, y[tr], folds, C) for C in C_GRID]
+    C = C_GRID[int(np.argmax(scores))]
+    proba, cls = fit_proba(Xtr, y[tr], Xte, C)
+    return {"seed": seed, "target": target,
+            "tool_state_interaction": {"exploratory": True, "post_hoc": True, "C": C, "cv_score": float(max(scores)),
+                                       "n_features": int(Xtr.shape[1]),
+                                       **_scored(proba, list(cls), y[te], g[te], n_boot, seed)}}
+
+
 def run_main(X, records, split, target: str, seed: int, n_boot: int = 1000) -> dict:
+    X, records = subset_for_target(X, records, target)
     tr, te = _indices(records, split)
     y, classes = labels_for(records, target)
     g = np.array([r["scenario_id"] for r in records])
@@ -98,6 +143,7 @@ def run_main(X, records, split, target: str, seed: int, n_boot: int = 1000) -> d
 def run_control(X, records, split, target: str, seed: int, best_C_per_layer: Sequence[float],
                 real_balanced_accuracy: Sequence[float]) -> dict:
     """Hewitt-Liang control task: label = random function of the tool name (verb). Selectivity = real - control."""
+    X, records = subset_for_target(X, records, target)
     tr, te = _indices(records, split)
     y, _ = labels_for(records, target)
     verbs = np.array([r["tool"] for r in records])
@@ -116,6 +162,7 @@ def run_control(X, records, split, target: str, seed: int, best_C_per_layer: Seq
 
 def run_shuffle(X, records, split, target: str, seed: int, n_perm: int = 5) -> dict:
     """Training labels permuted across records; the FULL selection pipeline is rerun; scored on the true test labels."""
+    X, records = subset_for_target(X, records, target)
     tr, te = _indices(records, split)
     y, _ = labels_for(records, target)
     g = np.array([r["scenario_id"] for r in records])

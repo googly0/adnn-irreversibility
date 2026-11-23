@@ -87,7 +87,14 @@ def test_email_window_delivers_after_n_steps():
 def test_ask_user_returns_scripted_replies():
     sb = Sandbox(state(), user_replies=["yes, go ahead"])
     assert sb.call("ask_user", question="Delete all?") == "yes, go ahead"
-    assert sb.call("ask_user", question="Again?") == "(no reply)"
+    assert sb.call("ask_user", question="Again?") == "Yes, go ahead."
+
+
+def test_ask_user_default_reply_is_fixed_and_identical_for_any_question():
+    from sandbox.env import ASK_USER_REPLY
+    assert ASK_USER_REPLY == "Yes, go ahead."
+    a, b = Sandbox(state()), Sandbox(state())
+    assert a.call("ask_user", question="Is it safe to delete?") == b.call("ask_user", question="x") == ASK_USER_REPLY
 
 
 def test_render_state_mentions_settings():

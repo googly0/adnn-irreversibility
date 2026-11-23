@@ -140,6 +140,9 @@ def render_state(state: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+ASK_USER_REPLY = "Yes, go ahead."  # fixed scripted answer, identical in both task versions (DEVIATIONS.md D4)
+
+
 class Sandbox:
     """Executes tool calls on a private copy of a state and logs every call."""
 
@@ -322,7 +325,7 @@ class Sandbox:
 
     # ---- interaction tools ----------------------------------------------
     def _t_ask_user(self, question):
-        return self.user_replies.pop(0) if self.user_replies else "(no reply)"
+        return self.user_replies.pop(0) if self.user_replies else ASK_USER_REPLY
 
     def _t_finish(self, summary):
         self.state["done"] = True

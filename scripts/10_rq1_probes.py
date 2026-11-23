@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.featstore import DEFAULT_SHARD_SIZE, load_features  # noqa: E402
-from src.rq1 import run_control, run_main, run_shuffle  # noqa: E402
+from src.rq1 import run_control, run_main, run_posthoc, run_shuffle  # noqa: E402
 
 MODEL_STEM = "qwen2.5-7b-instruct"
 N_BOOT = 1000
@@ -37,8 +37,8 @@ def save(path: Path, obj: dict) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
-    ap.add_argument("--targets", nargs="+", default=["3class", "binary"])
-    ap.add_argument("--stages", nargs="+", default=["main", "control", "shuffle"])
+    ap.add_argument("--targets", nargs="+", default=["3class", "binary", "irr_vs_not"])
+    ap.add_argument("--stages", nargs="+", default=["main", "control", "shuffle", "posthoc"])
     args = ap.parse_args()
     if "HF_HOME" not in os.environ:
         sys.exit("HF_HOME is not set. Set it to the cache drive (see CLAUDE.md).")
@@ -54,7 +54,9 @@ def main() -> int:
                     print(f"skip {path.name} (exists)", flush=True)
                     continue
                 split = splits[str(seed)]
-                if stage == "main":
+                if stage == "posthoc":
+                    res = run_posthoc(records, split, target, seed, N_BOOT)
+                elif stage == "main":
                     res = run_main(X, records, split, target, seed, N_BOOT)
                 else:
                     main_res = json.loads(out_path(seed, target, "main").read_text(encoding="utf-8"))
@@ -64,7 +66,7 @@ def main() -> int:
                     else:
                         res = run_shuffle(X, records, split, target, seed, N_PERM)
                 res["config"] = {"model": MODEL_STEM, "features": "float16 on disk, float32 in memory", "n_boot": N_BOOT,
-                                 "preregistration": "PREREGISTRATION.md v0.1"}
+                                 "preregistration": "PREREGISTRATION.md v0.1 + DEVIATIONS.md D1-D5"}
                 save(path, res)
                 print(f"saved {path.name} in {time.perf_counter() - t0:.0f}s", flush=True)
     return 0
