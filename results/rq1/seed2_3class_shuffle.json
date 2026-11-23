@@ -1,0 +1,25 @@
+{
+ "seed": 2,
+ "target": "3class",
+ "n_perm": 5,
+ "balanced_accuracy": [
+  0.3190537084398977,
+  0.34299516908212563,
+  0.40068201193520886,
+  0.3038505257175334,
+  0.3136544472861608
+ ],
+ "selected_layers": [
+  28,
+  13,
+  12,
+  2,
+  9
+ ],
+ "config": {
+  "model": "qwen2.5-7b-instruct",
+  "features": "float16 on disk, float32 in memory",
+  "n_boot": 1000,
+  "preregistration": "PREREGISTRATION.md v0.1"
+ }
+}

@@ -1,0 +1,186 @@
+{
+ "seed": 0,
+ "target": "binary",
+ "layerwise": [
+  {
+   "layer": 0,
+   "control_balanced_accuracy": 0.9779143897996356,
+   "real_balanced_accuracy": 0.6274509803921569,
+   "selectivity": -0.3504634094074788
+  },
+  {
+   "layer": 1,
+   "control_balanced_accuracy": 0.9930555555555556,
+   "real_balanced_accuracy": 0.8132992327365729,
+   "selectivity": -0.17975632281898268
+  },
+  {
+   "layer": 2,
+   "control_balanced_accuracy": 0.9930555555555556,
+   "real_balanced_accuracy": 0.8018968456947997,
+   "selectivity": -0.1911587098607559
+  },
+  {
+   "layer": 3,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.8465473145780051,
+   "selectivity": -0.15345268542199486
+  },
+  {
+   "layer": 4,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.8568840579710145,
+   "selectivity": -0.14311594202898548
+  },
+  {
+   "layer": 5,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9232736572890026,
+   "selectivity": -0.07672634271099743
+  },
+  {
+   "layer": 6,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9346760443307758,
+   "selectivity": -0.06532395566922422
+  },
+  {
+   "layer": 7,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9041986359761296,
+   "selectivity": -0.0958013640238704
+  },
+  {
+   "layer": 8,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9194373401534527,
+   "selectivity": -0.08056265984654731
+  },
+  {
+   "layer": 9,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9189045183290707,
+   "selectivity": -0.08109548167092928
+  },
+  {
+   "layer": 10,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9303069053708439,
+   "selectivity": -0.06969309462915607
+  },
+  {
+   "layer": 11,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9656862745098039,
+   "selectivity": -0.03431372549019607
+  },
+  {
+   "layer": 12,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.965153452685422,
+   "selectivity": -0.034846547314578036
+  },
+  {
+   "layer": 13,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9700554134697357,
+   "selectivity": -0.029944586530264328
+  },
+  {
+   "layer": 14,
+   "control_balanced_accuracy": 0.9918032786885246,
+   "real_balanced_accuracy": 0.9477834612105712,
+   "selectivity": -0.04401981747795336
+  },
+  {
+   "layer": 15,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9640878090366581,
+   "selectivity": -0.03591219096334186
+  },
+  {
+   "layer": 16,
+   "control_balanced_accuracy": 0.9918032786885246,
+   "real_balanced_accuracy": 0.9581202046035806,
+   "selectivity": -0.033683074084943976
+  },
+  {
+   "layer": 17,
+   "control_balanced_accuracy": 0.9918032786885246,
+   "real_balanced_accuracy": 0.9787936913895994,
+   "selectivity": -0.013009587298925207
+  },
+  {
+   "layer": 18,
+   "control_balanced_accuracy": 0.9918032786885246,
+   "real_balanced_accuracy": 0.9689897698209718,
+   "selectivity": -0.022813508867552734
+  },
+  {
+   "layer": 19,
+   "control_balanced_accuracy": 0.9918032786885246,
+   "real_balanced_accuracy": 0.9744245524296675,
+   "selectivity": -0.017378726258857058
+  },
+  {
+   "layer": 20,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9700554134697357,
+   "selectivity": -0.029944586530264328
+  },
+  {
+   "layer": 21,
+   "control_balanced_accuracy": 0.9959016393442623,
+   "real_balanced_accuracy": 0.9798593350383631,
+   "selectivity": -0.016042304305899258
+  },
+  {
+   "layer": 22,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9635549872122762,
+   "selectivity": -0.03644501278772383
+  },
+  {
+   "layer": 23,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9744245524296675,
+   "selectivity": -0.025575447570332477
+  },
+  {
+   "layer": 24,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9847612958226768,
+   "selectivity": -0.015238704177323203
+  },
+  {
+   "layer": 25,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9793265132139812,
+   "selectivity": -0.02067348678601877
+  },
+  {
+   "layer": 26,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9738917306052856,
+   "selectivity": -0.026108269394714445
+  },
+  {
+   "layer": 27,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9798593350383631,
+   "selectivity": -0.02014066496163691
+  },
+  {
+   "layer": 28,
+   "control_balanced_accuracy": 1.0,
+   "real_balanced_accuracy": 0.9798593350383631,
+   "selectivity": -0.02014066496163691
+  }
+ ],
+ "config": {
+  "model": "qwen2.5-7b-instruct",
+  "features": "float16 on disk, float32 in memory",
+  "n_boot": 1000,
+  "preregistration": "PREREGISTRATION.md v0.1 + DEVIATIONS.md D1-D5"
+ }
+}

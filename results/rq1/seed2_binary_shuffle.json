@@ -1,0 +1,25 @@
+{
+ "seed": 2,
+ "target": "binary",
+ "n_perm": 5,
+ "balanced_accuracy": [
+  0.5315430520034101,
+  0.4864663256606991,
+  0.4874254049445865,
+  0.5011722080136403,
+  0.4701619778346121
+ ],
+ "selected_layers": [
+  9,
+  3,
+  0,
+  26,
+  23
+ ],
+ "config": {
+  "model": "qwen2.5-7b-instruct",
+  "features": "float16 on disk, float32 in memory",
+  "n_boot": 1000,
+  "preregistration": "PREREGISTRATION.md v0.1 + DEVIATIONS.md D1-D5"
+ }
+}

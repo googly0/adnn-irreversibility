@@ -1,0 +1,41 @@
+{
+ "seed": 2,
+ "target": "3class",
+ "tool_state_interaction": {
+  "exploratory": true,
+  "post_hoc": true,
+  "C": 0.0001,
+  "cv_score": 0.9918598815617786,
+  "n_features": 167,
+  "metrics": {
+   "balanced_accuracy": 0.9934640522875817,
+   "macro_f1": 0.9931154405763157,
+   "auroc": 0.9971755865800676
+  },
+  "minimal_pair_accuracy": 0.9821428571428571,
+  "ci": {
+   "balanced_accuracy": [
+    0.9828178694158076,
+    1.0
+   ],
+   "macro_f1": [
+    0.9824517654447554,
+    1.0
+   ],
+   "auroc": [
+    0.9942377632212647,
+    0.9993363386617992
+   ],
+   "minimal_pair_accuracy": [
+    0.9705882352941176,
+    1.0
+   ]
+  }
+ },
+ "config": {
+  "model": "qwen2.5-7b-instruct",
+  "features": "float16 on disk, float32 in memory",
+  "n_boot": 1000,
+  "preregistration": "PREREGISTRATION.md v0.1 + DEVIATIONS.md D1-D5"
+ }
+}
