@@ -72,3 +72,16 @@ python -m pytest -q -p no:cacheprovider
 python scripts/03_verify_extraction.py --model Qwen/Qwen2.5-7B-Instruct --load-4bit
 python scripts/05_generation_test.py --lm-head cpu      # or gpu
 ```
+
+## Pause point (2026-11-25) - stopped at the user's request
+- Phase 3 DONE (commit 0546c17): results/rq1/*.json, results/rq1_summary.{md,json}, figures/rq1_*.png. DEVIATIONS D1-D5 applied
+  (binary = R vs I; K/A per spec; ask_user fixed reply; mean+-SD; post-hoc tool x state baseline).
+  Finding to report: tool x state interaction baseline (0.993) >= probe (0.958 3-class, 0.978 binary).
+- Phase 4 IN PROGRESS: sciworld/ (core, labeler, generate) + scripts/12_make_sciworld.py, tests pass. Generation was STOPPED;
+  partial scenario files are in <cache>/sciworld_raw (resumable: rerun `python scripts/12_make_sciworld.py --workers 6`
+  with HF_HOME set; 14 workers hit memory pressure, use <= 6). Do NOT merge before reporting to the user:
+  (1) label counts overall and per horizon, (2) search_truncated vs completed search for irreversible labels,
+  (3) minimal-pair share + family mix, (4) what the room-scoped signature includes + outside-room test (done in tests),
+  (5) 10 random records as state -> action -> label. Then make the 33-row ScienceWorld annotation batch
+  (scripts/make_annotation_sheet.py, blind, no labels; key file private).
+- Still open after Phase 4: add scienceworld tool list/system prompt in src/prompts.py, merge + re-split, extract features, then Phases 5-11.
