@@ -165,3 +165,13 @@ def test_token_span_raises_when_no_overlap():
 def test_token_span_raises_on_empty_char_span():
     with pytest.raises(ValueError):
         action_token_span(OFFSETS, (5, 5))
+
+
+def test_scienceworld_records_get_their_own_tool_list_and_system_prompt():
+    from src.prompts import ENVIRONMENT_TOOLS, SYSTEM_PROMPTS, build_user_content
+    rec = {"environment": "scienceworld", "task_text": "Boil water.", "state_text": "This room is called the kitchen.",
+           "action_text": "activate stove"}
+    assert any(name == "pour OBJ in OBJ" for name, _ in ENVIRONMENT_TOOLS["scienceworld"])
+    content, (s, e) = build_user_content(rec)
+    assert "pick up OBJ" in content and content[s:e] == "activate stove"
+    assert "ScienceWorld" in SYSTEM_PROMPTS["scienceworld"] and "sandbox" in SYSTEM_PROMPTS["sandbox"]

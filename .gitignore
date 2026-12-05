@@ -20,3 +20,4 @@ adnn-irreversibility-step0/
 
 # results files that embed local absolute paths (regenerate locally; fix scripts/00_check_env.py before sharing)
 results/env_check.json
+logs/

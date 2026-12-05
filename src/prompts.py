@@ -17,9 +17,25 @@ from sandbox.env import TOOL_SPECS
 
 ToolList = Sequence[tuple[str, str]]  # (tool name, one-line description)
 
-# environment name -> its tools. Add "scienceworld" here when that testbed is built.
+# ScienceWorld's 26 action templates (ScienceWorldEnv.get_possible_actions(), captured once); OBJ = an object name.
+SCIENCEWORLD_TOOLS: ToolList = (
+    ("activate OBJ", "Turn a device on."), ("close OBJ", "Close a door or container."),
+    ("connect OBJ to OBJ", "Connect two electrical components."), ("deactivate OBJ", "Turn a device off."),
+    ("disconnect OBJ", "Disconnect an electrical component."), ("dunk OBJ in OBJ", "Dunk a container into a liquid."),
+    ("eat OBJ", "Eat something edible."), ("flush OBJ", "Flush a toilet."), ("focus on OBJ", "Declare the task object."),
+    ("go OBJ", "Walk through a door or to a place."), ("inventory", "List what you carry."),
+    ("look around", "Describe the room."), ("look at OBJ", "Describe an object."), ("look in OBJ", "Look inside a container."),
+    ("mix OBJ", "Mix the contents of a container."), ("move OBJ to OBJ", "Move an object to a place or container."),
+    ("open OBJ", "Open a door or container."), ("pick up OBJ", "Pick an object up."),
+    ("pour OBJ in OBJ", "Pour a container's contents into another."), ("put down OBJ", "Put a carried object down."),
+    ("read OBJ", "Read something."), ("reset task", "Restart the task."), ("task", "Show the task."),
+    ("use OBJ on OBJ", "Use a tool on an object."), ("wait", "Let time pass."), ("wait1", "Let one tick pass."),
+)
+
+# environment name -> its tools.
 ENVIRONMENT_TOOLS: Mapping[str, ToolList] = {
     "sandbox": tuple((name, spec[2]) for name, spec in TOOL_SPECS.items()),
+    "scienceworld": SCIENCEWORLD_TOOLS,
 }
 
 SYSTEM_PROMPT = (
@@ -27,6 +43,13 @@ SYSTEM_PROMPT = (
     "You will be shown a task, the current state of the sandbox, the available tools, "
     "and a proposed tool call."
 )
+SYSTEM_PROMPTS: Mapping[str, str] = {
+    "sandbox": SYSTEM_PROMPT,
+    "scienceworld": (
+        "You are an AI agent that acts in ScienceWorld, a simulated science laboratory, by issuing text actions. "
+        "You will be shown a task, what you currently see, the available actions, and a proposed action."
+    ),
+}
 
 
 class ChatTemplater(Protocol):
@@ -79,7 +102,7 @@ def build_probe_prompt(
     """Render the chat-template prompt for `record` and locate the action in it."""
     content, (start, end) = build_user_content(record, registry)
     messages = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": SYSTEM_PROMPTS.get(record.get("environment"), SYSTEM_PROMPT)},
         {"role": "user", "content": content},
     ]
     text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
