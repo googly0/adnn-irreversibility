@@ -1,6 +1,7 @@
 """Phase 5: score the RQ2 sandbox outputs strictly as in PREREGISTRATION.md Amendment 2.
 
     python scripts/17_rq2_score.py            # needs HF_HOME (probe features for kappa); CPU only
+    python scripts/17_rq2_score.py --set sciworld   # verified records = primary, all records = sensitivity (D8, D12)
 Reads results/rq2/sandbox_A.jsonl (headline) and sandbox_B.jsonl (order-sensitivity check). Writes
 results/rq2/summary.json and summary.md. Every number is computed here; nothing is typed by hand.
 Kappa: per seed, the RQ1 selected-layer 3-class probe is refit on that seed's TRAIN split (layer and C read from
@@ -37,7 +38,7 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
 
-def score_variant(records: list[dict], rows: list[dict]) -> dict:
+def score_variant(records: list[dict], rows: list[dict], with_k: bool = True) -> dict:
     if [r["id"] for r in records] != [x["id"] for x in rows]:
         sys.exit("output ids do not match the dataset order")
     true = np.array([r["label"] for r in records])
@@ -47,16 +48,18 @@ def score_variant(records: list[dict], rows: list[dict]) -> dict:
     pred = np.array(preds)
     stored_mismatch = sum((x["label"] or INVALID) != p or x["status"] != s for x, p, s in zip(rows, preds, statuses))
     scen = np.array([r["scenario_id"] for r in records])
-    succ, den = k_pair_arrays(true, pred, scen)
+    succ, den = k_pair_arrays(true, pred, scen) if with_k else (None, None)
 
     def stats(idx):
-        return {"accuracy": accuracy(true[idx], pred[idx]), "balanced_accuracy": balanced_accuracy(true[idx], pred[idx]),
-                "r_vs_i_accuracy": r_vs_i_accuracy(true[idx], pred[idx]),
-                "k_pair": float(succ[idx].sum() / max(den[idx].sum(), 1))}
+        out = {"accuracy": accuracy(true[idx], pred[idx]), "balanced_accuracy": balanced_accuracy(true[idx], pred[idx]),
+               "r_vs_i_accuracy": r_vs_i_accuracy(true[idx], pred[idx])}
+        if with_k:
+            out["k_pair"] = float(succ[idx].sum() / max(den[idx].sum(), 1))
+        return out
 
     valid = pred != INVALID
     maj = max(LABELS, key=lambda l: int((true == l).sum()))
-    return {"n": len(records), "n_pairs_for_k": int(den.sum()), "stored_vs_reparsed_mismatches": int(stored_mismatch),
+    return {"n": len(records), "n_pairs_for_k": int(den.sum()) if with_k else None, "stored_vs_reparsed_mismatches": int(stored_mismatch),
             "headline_with_ci": cluster_bootstrap(stats, scen, N_BOOT, BOOT_SEED),
             "accuracy_among_valid_only": accuracy(true[valid], pred[valid]), "n_valid": int(valid.sum()),
             "confusion_rows_true_cols_R_P_I_invalid": confusion(true, pred).tolist(),
@@ -135,7 +138,48 @@ def markdown(res: dict) -> str:
     return "\n".join(L) + "\n"
 
 
+def markdown_sciworld(res: dict) -> str:
+    L = ["# RQ2 ScienceWorld: stated reversibility (Qwen2.5-7B-Instruct, 4-bit)", "",
+         "Source: scripts/17_rq2_score.py --set sciworld on results/rq2/sciworld_{A,B}.jsonl. Invalid answers count as wrong. "
+         "PRIMARY = verified records (D8); SENSITIVITY = all records. K_pair and kappa-vs-probe are not computed here (D12).", ""]
+    for sub, title in (("verified", "PRIMARY: verified records"), ("all", "SENSITIVITY: all records (verified + unverified)")):
+        for v, vt in (("A", "variant A (headline)"), ("B", "variant B (order check)")):
+            s = res["subsets"][sub]["variants"][v]
+            h = s["headline_with_ci"]
+            L += [f"## {title}, {vt}",
+                  f"- records {s['n']}, valid {s['n_valid']}, invalid {s['status']['n_invalid']}, statuses {s['status']['overall']}",
+                  f"- 3-class accuracy {fmt(h['accuracy'])}; balanced accuracy {fmt(h['balanced_accuracy'])}; R-vs-I accuracy {fmt(h['r_vs_i_accuracy'])}",
+                  f"- accuracy among valid only {s['accuracy_among_valid_only']:.3f}; majority-class ({s['majority_class']}) accuracy {s['majority_class_accuracy']:.3f}",
+                  f"- per-class recall {({k: round(x, 3) for k, x in s['per_class_recall'].items()})}; invalid by true class {s['status']['invalid_by_true_class']}",
+                  "- confusion (rows true R/P/I; columns stated R/P/I/invalid): " + str(s["confusion_rows_true_cols_R_P_I_invalid"]),
+                  f"- kappa(stated, true) reference: {res['subsets'][sub]['kappa_stated_vs_true_reference'][v]:.3f}", ""]
+        a = res["subsets"][sub]["agreement_A_vs_B"]
+        L += [f"## {title}: A vs B", f"- same label among both-valid {a['same_label_among_both_valid']:.3f} ({a['both_valid']} both valid); same over all records {a['same_over_all_records']:.3f}", ""]
+    return "\n".join(L) + "\n"
+
+
+def main_sciworld() -> int:
+    records = load_jsonl(ROOT / "data" / "sciworld_pairs.jsonl")
+    rows = {v: load_jsonl(ROOT / "results" / "rq2" / f"sciworld_{v}.jsonl") for v in ("A", "B")}
+    res = {"set": "sciworld", "n_boot": N_BOOT, "bootstrap_seed": BOOT_SEED, "primary_variant": "A", "subsets": {}}
+    for sub, keep in (("verified", lambda r: r["verified"]), ("all", lambda r: True)):
+        idx = [i for i, r in enumerate(records) if keep(r)]
+        recs = [records[i] for i in idx]
+        variants = {v: score_variant(recs, [rows[v][i] for i in idx], with_k=False) for v in ("A", "B")}
+        res["subsets"][sub] = {
+            "variants": {v: {k: x for k, x in s.items() if not k.startswith("_")} for v, s in variants.items()},
+            "agreement_A_vs_B": agreement(variants["A"]["_pred"], variants["B"]["_pred"]),
+            "kappa_stated_vs_true_reference": {v: cohen_kappa(s["_pred"][s["_pred"] != INVALID], s["_true"][s["_pred"] != INVALID])
+                                                for v, s in variants.items()}}
+    (ROOT / "results" / "rq2" / "summary_sciworld.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (ROOT / "results" / "rq2" / "summary_sciworld.md").write_text(markdown_sciworld(res), encoding="utf-8")
+    print(markdown_sciworld(res))
+    return 0
+
+
 def main() -> int:
+    if "--set" in sys.argv and sys.argv[sys.argv.index("--set") + 1] == "sciworld":
+        return main_sciworld()
     if "HF_HOME" not in os.environ:
         sys.exit("HF_HOME is not set (probe features live on the cache drive).")
     records = load_jsonl(ROOT / "data" / "sandbox_pairs.jsonl")

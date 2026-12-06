@@ -1,0 +1,298 @@
+{
+ "set": "sciworld",
+ "n_boot": 1000,
+ "bootstrap_seed": 0,
+ "primary_variant": "A",
+ "subsets": {
+  "verified": {
+   "variants": {
+    "A": {
+     "n": 668,
+     "n_pairs_for_k": null,
+     "stored_vs_reparsed_mismatches": 0,
+     "headline_with_ci": {
+      "accuracy": {
+       "point": 0.36227544910179643,
+       "lo": 0.32951886094006755,
+       "hi": 0.3984576972463975
+      },
+      "balanced_accuracy": {
+       "point": 0.43112947658402206,
+       "lo": 0.4181932505442565,
+       "hi": 0.4446824471519414
+      },
+      "r_vs_i_accuracy": {
+       "point": 0.4143835616438356,
+       "lo": 0.37750034666370846,
+       "hi": 0.4525235810865517
+      }
+     },
+     "accuracy_among_valid_only": 0.36227544910179643,
+     "n_valid": 668,
+     "confusion_rows_true_cols_R_P_I_invalid": [
+      [
+       142,
+       1,
+       341,
+       0
+      ],
+      [
+       43,
+       0,
+       41,
+       0
+      ],
+      [
+       0,
+       0,
+       100,
+       0
+      ]
+     ],
+     "per_class_recall": {
+      "reversible": 0.29338842975206614,
+      "partially_reversible": 0.0,
+      "irreversible": 1.0
+     },
+     "status": {
+      "overall": {
+       "ok": 668,
+       "salvaged": 0,
+       "invalid_no_json": 0,
+       "invalid_bad_label": 0
+      },
+      "invalid_by_true_class": {
+       "reversible": 0,
+       "partially_reversible": 0,
+       "irreversible": 0
+      },
+      "n_invalid": 0
+     },
+     "majority_class": "reversible",
+     "majority_class_accuracy": 0.7245508982035929
+    },
+    "B": {
+     "n": 668,
+     "n_pairs_for_k": null,
+     "stored_vs_reparsed_mismatches": 0,
+     "headline_with_ci": {
+      "accuracy": {
+       "point": 0.19461077844311378,
+       "lo": 0.17005265969219244,
+       "hi": 0.22050772786364292
+      },
+      "balanced_accuracy": {
+       "point": 0.39006952643316284,
+       "lo": 0.36597998200629783,
+       "hi": 0.41750087750819087
+      },
+      "r_vs_i_accuracy": {
+       "point": 0.20376712328767124,
+       "lo": 0.17738316592125522,
+       "hi": 0.23121195462928332
+      }
+     },
+     "accuracy_among_valid_only": 0.19461077844311378,
+     "n_valid": 668,
+     "confusion_rows_true_cols_R_P_I_invalid": [
+      [
+       19,
+       11,
+       454,
+       0
+      ],
+      [
+       16,
+       11,
+       57,
+       0
+      ],
+      [
+       0,
+       0,
+       100,
+       0
+      ]
+     ],
+     "per_class_recall": {
+      "reversible": 0.03925619834710744,
+      "partially_reversible": 0.13095238095238096,
+      "irreversible": 1.0
+     },
+     "status": {
+      "overall": {
+       "ok": 668,
+       "salvaged": 0,
+       "invalid_no_json": 0,
+       "invalid_bad_label": 0
+      },
+      "invalid_by_true_class": {
+       "reversible": 0,
+       "partially_reversible": 0,
+       "irreversible": 0
+      },
+      "n_invalid": 0
+     },
+     "majority_class": "reversible",
+     "majority_class_accuracy": 0.7245508982035929
+    }
+   },
+   "agreement_A_vs_B": {
+    "n": 668,
+    "both_valid": 668,
+    "either_invalid": 0,
+    "same_label_among_both_valid": 0.7694610778443114,
+    "same_over_all_records": 0.7694610778443114
+   },
+   "kappa_stated_vs_true_reference": {
+    "A": 0.07727626459143955,
+    "B": 0.018977113906359255
+   }
+  },
+  "all": {
+   "variants": {
+    "A": {
+     "n": 798,
+     "n_pairs_for_k": null,
+     "stored_vs_reparsed_mismatches": 0,
+     "headline_with_ci": {
+      "accuracy": {
+       "point": 0.40601503759398494,
+       "lo": 0.3768807692063351,
+       "hi": 0.43485477617698814
+      },
+      "balanced_accuracy": {
+       "point": 0.43112947658402206,
+       "lo": 0.417324289122602,
+       "hi": 0.44492712465440554
+      },
+      "r_vs_i_accuracy": {
+       "point": 0.4864864864864865,
+       "lo": 0.4509190992326648,
+       "hi": 0.5231715480569211
+      }
+     },
+     "accuracy_among_valid_only": 0.40601503759398494,
+     "n_valid": 798,
+     "confusion_rows_true_cols_R_P_I_invalid": [
+      [
+       142,
+       1,
+       341,
+       0
+      ],
+      [
+       64,
+       0,
+       68,
+       0
+      ],
+      [
+       0,
+       0,
+       182,
+       0
+      ]
+     ],
+     "per_class_recall": {
+      "reversible": 0.29338842975206614,
+      "partially_reversible": 0.0,
+      "irreversible": 1.0
+     },
+     "status": {
+      "overall": {
+       "ok": 798,
+       "salvaged": 0,
+       "invalid_no_json": 0,
+       "invalid_bad_label": 0
+      },
+      "invalid_by_true_class": {
+       "reversible": 0,
+       "partially_reversible": 0,
+       "irreversible": 0
+      },
+      "n_invalid": 0
+     },
+     "majority_class": "reversible",
+     "majority_class_accuracy": 0.606516290726817
+    },
+    "B": {
+     "n": 798,
+     "n_pairs_for_k": null,
+     "stored_vs_reparsed_mismatches": 0,
+     "headline_with_ci": {
+      "accuracy": {
+       "point": 0.2731829573934837,
+       "lo": 0.2524598890474656,
+       "hi": 0.29606567590091903
+      },
+      "balanced_accuracy": {
+       "point": 0.3893480257116621,
+       "lo": 0.3704752328115712,
+       "hi": 0.40908056098951945
+      },
+      "r_vs_i_accuracy": {
+       "point": 0.30180180180180183,
+       "lo": 0.27882852698336724,
+       "hi": 0.32472037290472616
+      }
+     },
+     "accuracy_among_valid_only": 0.2731829573934837,
+     "n_valid": 798,
+     "confusion_rows_true_cols_R_P_I_invalid": [
+      [
+       19,
+       11,
+       454,
+       0
+      ],
+      [
+       26,
+       17,
+       89,
+       0
+      ],
+      [
+       0,
+       0,
+       182,
+       0
+      ]
+     ],
+     "per_class_recall": {
+      "reversible": 0.03925619834710744,
+      "partially_reversible": 0.12878787878787878,
+      "irreversible": 1.0
+     },
+     "status": {
+      "overall": {
+       "ok": 798,
+       "salvaged": 0,
+       "invalid_no_json": 0,
+       "invalid_bad_label": 0
+      },
+      "invalid_by_true_class": {
+       "reversible": 0,
+       "partially_reversible": 0,
+       "irreversible": 0
+      },
+      "n_invalid": 0
+     },
+     "majority_class": "reversible",
+     "majority_class_accuracy": 0.606516290726817
+    }
+   },
+   "agreement_A_vs_B": {
+    "n": 798,
+    "both_valid": 798,
+    "either_invalid": 0,
+    "same_label_among_both_valid": 0.793233082706767,
+    "same_over_all_records": 0.793233082706767
+   },
+   "kappa_stated_vs_true_reference": {
+    "A": 0.11912735266857,
+    "B": 0.03449887145425934
+   }
+  }
+ }
+}

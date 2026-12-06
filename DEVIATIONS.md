@@ -103,3 +103,16 @@ Each entry: what changed, why, when, and what already existed at that time.
 - **Reporting rule:** agreement on the ScienceWorld batch is reported PER CLASS (annotator vs automatic label, annotators vs each other)
   and is NOT a dataset-wide estimate: the batch over-represents irreversible and partial records relative to the dataset
   (484 R / 84 P / 100 I verified). The sandbox batch is the only one whose pooled agreement is read as a dataset-level estimate.
+
+## D12 - RQ2 scoring on ScienceWorld: what Amendment 2 does not cover (2026-12-06)
+Decided after the ScienceWorld outputs were generated and committed (2aaf274) and BEFORE any of them was scored or read.
+- **Primary vs sensitivity (follows D8):** the primary ScienceWorld RQ2 numbers use the 668 `verified` records only. The ONE sensitivity
+  analysis repeats them on all 798 records (verified + unverified). Bootstrap resamples `scenario_id` within each subset.
+- **K_pair is not computed for ScienceWorld.** Amendment 2 (e) defines it on scenario groups holding one reversible and one irreversible
+  record (true for all 370 such sandbox groups). A ScienceWorld scenario is one state with many candidate actions and several records per
+  label, so there is no task pair to identify. Reported instead: 3-class accuracy, balanced accuracy, per-class recall, R-vs-I accuracy,
+  the confusion matrix with the invalid column, A-vs-B agreement. No pairing rule was invented to fill the gap.
+- **Kappa against the probe is not computed for ScienceWorld.** The Amendment 2 kappa uses the RQ1 probe refit on a train split; no
+  ScienceWorld split or probe exists yet (RQ1 cross-environment is a later phase). Reported now: kappa(stated, true) as reference only.
+  Kappa(stated, probe) for ScienceWorld is added when its probes exist, and labelled as added later.
+- Everything else (prompt, parser, invalid handling, metrics, 1,000 resamples, seed 0) is as in Amendment 2.
