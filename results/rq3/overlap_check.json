@@ -1,0 +1,20 @@
+{
+ "n_rq3_records": 144,
+ "n_unique_rq3_state_action_keys": 144,
+ "overlap_with_any_sandbox_record": 0,
+ "per_seed_train_overlap": {
+  "0": {
+   "n": 0,
+   "ids": []
+  },
+  "1": {
+   "n": 0,
+   "ids": []
+  },
+  "2": {
+   "n": 0,
+   "ids": []
+  }
+ },
+ "rq3_records_whose_action_text_appears_in_sandbox_any_state": 56
+}
