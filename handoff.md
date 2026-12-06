@@ -174,3 +174,38 @@ data/annotation/, scripts/annotation_kappa.py, scripts/make_annotation_sheet.py 
   caution detection, executed-risky-call label), tests/test_rq3_tasks.py. DRAFT for team review; edit_file excluded (no-backup edit is partial, not irreversible).
 - Full pytest: ScienceWorld tests need Java on PATH (else 14 errors). One run showed a flaky failure in
   test_outside_room_change_is_detected_and_blocks_a_label that did not reproduce alone or in the file.
+
+## Handoff 2026-12-07 (ScienceWorld RQ1 regrouping, D19; read this first)
+
+**State.** D19 (DEVIATIONS.md) regroups the ScienceWorld RQ1 CV folds, bootstrap clusters and shuffle control by EPISODE
+(`src/rq1.group_ids`, regex `^(.*)-p\d+$`; shuffle permutes within episode). Sandbox code path unchanged (tests pin it; 220 tests pass without
+the three Java-dependent ScienceWorld test files). The old scenario-grouped ScienceWorld RQ1 files (30) were moved, unedited, to
+`results/superseded_scenario_grouping/` (README there). `results/rq1_sciworld/` is EMPTY until the rerun writes into it.
+No (task, variation) pair is on both sides of any split: 31 train / 8 test pairs per seed, 0 shared
+(`results/splits_sciworld_episode_check.json` is written by the rerun script at start; it aborts if any is shared).
+
+**Processes.**
+- Old `scripts/22_rq1_sciworld.py` (PID 21056, scenario groups): STOPPED on 2026-12-07, its 30 output files kept.
+- `scripts/26_rq1_transfer.py` (PID 38864, exploratory transfer, D18): STILL RUNNING. It is NOT resumable (writes
+  `results/rq1_transfer.json` only at the very end) and does NOT read any `results/rq1_sciworld` file (it selects layer and C itself,
+  with episode groups on the ScienceWorld side). If it is killed, rerun `python scripts/26_rq1_transfer.py` with HF_HOME set.
+- Episode-grouped ScienceWorld RQ1 rerun: NOT STARTED YET (waiting for the user's go-ahead). New PID: (fill in at launch).
+
+**Start / resume the episode-grouped rerun (resumable: existing files are skipped).** Needs HF_HOME; launch detached so it survives
+closing the app (a WMI-created process is not a child of the Claude session):
+```powershell
+$cmd = 'cmd /c "set HF_HOME=C:\adnn_cache\hf&& C:\Users\swaya\miniconda3\envs\adnn\python.exe scripts\22_rq1_sciworld.py >> logs\rq1_sciworld_episode.log 2>&1"'
+Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory=(Get-Location).Path}
+```
+Check: `Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? CommandLine -match 22_rq1_sciworld`; progress: `ls results/rq1_sciworld`;
+log: `logs/rq1_sciworld_episode.log` (one `saved <file>` line per output). Stage order: main, control, shuffle, posthoc; ~9 min per 3-class main file.
+
+**After the rerun:** (1) rerun `python scripts/25_rq2_sciworld_kappa.py` (new selections; the committed
+`results/rq2/summary_sciworld_kappa.*` are superseded); (2) report old vs new ScienceWorld RQ1 side by side, new is primary;
+(3) commit `results/rq1_sciworld/`, `results/splits_sciworld_episode_check.json` and the kappa outputs; (4) paper/sections/setup.tex has a
+TODO about this grouping: replace it with the D19 description once the new results exist.
+
+**Other pending (unchanged):** RQ3 careful-prompt ablation DONE and committed (D17); K_probe DONE (D16); logprob readout DONE (D13);
+transfer probes running (above); paper has Method/Dataset/Setup only (paper/, uncompiled: no LaTeX installed); annotation sheets
+and `scripts/make_annotation_sheet.py`, `scripts/annotation_kappa.py` are still untracked (the user's); before any push run the
+secret / absolute-path / personal-info scan (see CLAUDE.md Security).

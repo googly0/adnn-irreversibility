@@ -206,7 +206,7 @@ Decided after the ScienceWorld outputs were generated and committed (2aaf274) an
   `-p3`, `-p6` ...), so near-duplicate states of one episode could fall into different CV folds inside the training split. That can make
   the cross-validated scores, and with them the choice of layer and C, optimistic, and it makes the bootstrap intervals too narrow
   (clusters that are not independent). There is NO train/test leakage: no episode is on both sides of the split in any seed (checked).
-- **Now (ScienceWorld only; the sandbox path is unchanged and its outputs are byte-identical):** the group is the episode,
+- **Now (ScienceWorld only; the sandbox path is unchanged: same groups, same permutation, same numbers; a rerun would only add a descriptive `groups` key to each main file; tests pin this):** the group is the episode,
   `^(.*)-p\d+$` applied to `scenario_id` (group 1). Every ScienceWorld `scenario_id` must match; otherwise the run stops and lists the ids
   that do not. Applied to (a) the CV folds for the selection of layer and C, the bag-of-words folds and the post-hoc baseline folds,
   (b) the bootstrap clusters of every interval, (c) the shuffled-label control: training labels are permuted WITHIN each episode (a stricter

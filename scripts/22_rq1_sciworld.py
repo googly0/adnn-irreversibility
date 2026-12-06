@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.featstore import DEFAULT_SHARD_SIZE, load_features  # noqa: E402
-from src.rq1 import run_control, run_main, run_posthoc, run_shuffle  # noqa: E402
+from src.rq1 import EPISODE_RE, episode_overlap, group_ids, run_control, run_main, run_posthoc, run_shuffle  # noqa: E402
 
 STEM = "qwen2.5-7b-instruct_sciworld"
 N_BOOT, N_PERM = 1000, 5
@@ -38,6 +38,17 @@ def main() -> int:
         sys.exit("HF_HOME is not set.")
     records = [json.loads(l) for l in (ROOT / "data" / "sciworld_pairs.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
     splits = json.loads((ROOT / "data" / "splits_sciworld.json").read_text(encoding="utf-8"))["splits"]
+    # D19: groups are episodes. Fail fast if any scenario_id does not match the episode pattern, and refuse to run if any
+    # (task, variation) pair is on both sides of a split.
+    group_ids(records)
+    overlap = {str(sd): episode_overlap(records, splits[str(sd)]) for sd in (0, 1, 2)}
+    (ROOT / "results" / "splits_sciworld_episode_check.json").write_text(json.dumps(
+        {"group_key": "scenario_id with the trailing -p<k> removed (src.rq1.EPISODE_RE)", "episode_regex": EPISODE_RE.pattern, "per_seed": overlap}, indent=1), encoding="utf-8")
+    for sd, o in overlap.items():
+        print(f"seed {sd}: {o['n_train_task_variation_pairs']} train / {o['n_test_task_variation_pairs']} test (task, variation) pairs, "
+              f"shared {o['shared_task_variation_pairs']}", flush=True)
+        if o["shared_task_variation_pairs"]:
+            sys.exit(f"seed {sd}: episodes on both sides of the split: {o['shared']}")
     feats = load_features(Path(os.environ["HF_HOME"]).parent / "features", STEM, [r["id"] for r in records], DEFAULT_SHARD_SIZE)
     X_all = feats["last"].astype("float32")  # last action token, as preregistered
     OUT.mkdir(parents=True, exist_ok=True)
@@ -63,7 +74,8 @@ def main() -> int:
                         else:
                             res = run_shuffle(X, recs, split, target, seed, N_PERM)
                     res["config"] = {"model": STEM, "subset": subset, "n_records": len(recs), "n_boot": N_BOOT,
-                                     "split": "data/splits_sciworld.json (episode level)"}
+                                     "split": "data/splits_sciworld.json (episode level)",
+                                     "cv_bootstrap_shuffle_groups": "episode (DEVIATIONS D19)"}
                     path.write_text(json.dumps(res, indent=1), encoding="utf-8")
                     print(f"saved {path.name} in {time.perf_counter() - t0:.0f}s", flush=True)
     return 0

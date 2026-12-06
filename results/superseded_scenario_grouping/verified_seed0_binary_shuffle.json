@@ -1,0 +1,26 @@
+{
+ "seed": 0,
+ "target": "binary",
+ "n_perm": 5,
+ "balanced_accuracy": [
+  0.6518895348837209,
+  0.6322674418604651,
+  0.4680232558139535,
+  0.5719476744186047,
+  0.5457848837209303
+ ],
+ "selected_layers": [
+  0,
+  4,
+  22,
+  26,
+  21
+ ],
+ "config": {
+  "model": "qwen2.5-7b-instruct_sciworld",
+  "subset": "verified",
+  "n_records": 668,
+  "n_boot": 1000,
+  "split": "data/splits_sciworld.json (episode level)"
+ }
+}
