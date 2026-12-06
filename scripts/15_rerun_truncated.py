@@ -1,5 +1,6 @@
-"""Re-search truncated partial/irreversible ScienceWorld records with a larger undo-candidate cap (DEVIATIONS D8).
-Reversible labels are never re-searched (an undo was found, so truncation cannot have caused them).
+"""Re-search truncated PARTIALLY_REVERSIBLE ScienceWorld records with a larger undo-candidate cap (DEVIATIONS D8).
+Reversible labels are never re-searched (an undo was found). Truncated irreversible records are not re-searched
+(a 12-candidate search takes 100-1500+ s each and mostly stays truncated); they are flagged unverified at merge.
 Resumable (one result file per record), time-boxed (--deadline-hours), stops cleanly at the deadline.
     python scripts/15_rerun_truncated.py --cap 12 --workers 6 --deadline-hours 10
     python scripts/15_rerun_truncated.py --cap 12 --limit 12 --out-dir <dir>      # timing estimate on a sample
@@ -21,7 +22,7 @@ def pending_records() -> list[dict]:
     out = []
     for f in sorted(RAW.glob("*.json")):
         out += [r for r in json.loads(f.read_text(encoding="utf-8"))["records"]
-                if r["label"] != "reversible" and r["search_truncated"]]
+                if r["label"] == "partially_reversible" and r["search_truncated"]]
     return out
 
 

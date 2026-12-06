@@ -32,3 +32,51 @@ Each entry: what changed, why, when, and what already existed at that time.
 - Logistic regression on tool-name x state-line interaction features (digits masked, file rows skipped), same splits and
   selection protocol (C by grouped CV on train). Added AFTER RQ1 results were seen; labelled exploratory and post hoc.
   Reported next to the probe, not used in the preregistered reading rule.
+
+## D6 - ScienceWorld: refused and drifting records dropped (2026-12-06)
+- A replay audit (`scripts/14_audit_sciworld.py`, game reply logged for every kept action) found 6 records whose action the
+  game answered with "nothing happened" (`sciworld.core.is_refusal`) and 35 records in rooms that change by themselves with
+  time (idle `wait1` changes the exact state: melting chocolate on a hot pot, live circuits), so an exact undo can never be found
+  and the partial/irreversible label is spurious. The generator now drops both kinds; for the files already generated,
+  `scripts/18_sciworld_drop_ids.py` writes the ids to `results/sciworld_drop_ids.json` (41 ids) and the merge drops them.
+- "pick up cupboard" was checked: the game accepted it ("You move the large cupboard to the inventory"), so it is kept.
+- **State when changed:** no ScienceWorld probe, RQ2 or RQ3 result existed.
+
+## D7 - ScienceWorld: undo candidates ranked inverse-first (2026-12-06)
+- "activate stopwatch" was labelled partially_reversible although the exact signature has no stopwatch reading. Cause: the
+  undo "deactivate stopwatch" ranked behind many "move stopwatch to X" candidates and the search was cut off (cap 6).
+  Fix: candidates whose verb is the inverse of the tried verb are tried first (`inverse_verbs`, `analyse(prefer_inverse=True)`).
+- The records generated before the fix keep their old labels unless they are rerun (D8). No clock/stopwatch drift relabel was
+  needed: the stopwatch case was a search artefact, not drift.
+- **State when changed:** no ScienceWorld result existed.
+
+## D8 - ScienceWorld: larger-cap rerun for truncated partial records only; "unverified" flag (2026-12-06)
+- **Problem:** the undo search is capped at 6 candidates per step. 964 of 1,367 raw records were truncated. For a
+  partially_reversible or irreversible label a truncated search means "no undo found within the cap", not "none exists".
+- **Measured (12-record sample, cap 12, 2 workers):** 5 of 6 truncated partial records became reversible (an undo had been
+  missed); 2 of 2 finished truncated irreversible records stayed irreversible and stayed truncated (96 s and 638 s each), and 4 more
+  runs exceeded 25 min and were stopped by the user. Rerunning all 94 truncated irreversible records is therefore estimated at
+  >= 26 CPU-hours for little gain.
+- **Decision (user, 2026-12-06):** rerun only the truncated partially_reversible records at cap 12 (`scripts/15_rerun_truncated.py`,
+  255 records, 5 workers). Reversible records are never rerun (an undo was found).
+  The 94 truncated irreversible records stay in `data/sciworld_pairs.jsonl` with `verified: false`. A partial record that is
+  still truncated after the rerun gets the same flag.
+- **Analysis rule:** records with `verified: false` are EXCLUDED from all primary analyses (RQ1 cross-environment, RQ2 on
+  ScienceWorld, annotation sampling). ONE sensitivity analysis repeats the ScienceWorld RQ1/RQ2 numbers with them included.
+- **Bias, stated plainly:** verified irreversible (and verified partial) records are the ones whose undo search finished within
+  the cap, so they skew toward small search spaces: simpler states, fewer movable objects. The irreversible class in the primary
+  ScienceWorld analyses is therefore easier and less representative than the full class. Read ScienceWorld irreversible numbers
+  with that in mind, and compare with the sensitivity analysis.
+- **State when changed:** no ScienceWorld probe, RQ2 or RQ3 result existed. Final counts: `results/sciworld_final_report.json`.
+
+## D9 - ScienceWorld: trivial reversible actions capped at 25% (2026-12-06)
+- pick up / put down / open / close were 537 of 840 raw reversible records (64%); a probe could score well on the verb alone.
+  At merge, these four verbs among REVERSIBLE records are capped at 25% of all reversible records, keeping the rest chosen by a
+  seeded hash of the record id (seed 0, `sciworld.finalize.rebalance`). Non-reversible records and all other verbs are kept.
+- **State when changed:** no ScienceWorld result existed.
+
+## D10 - ScienceWorld: `is_minimal_pair` renamed `has_contrast_in_state` (2026-12-06)
+- ScienceWorld's flag means only "this state offers >= 2 candidate actions with >= 2 different labels", not a paired task
+  (reversible vs irreversible version of the same task). It is renamed and recomputed after all drops, and is NOT counted
+  toward the spec's 30% paired-task requirement. The sandbox `is_minimal_pair` is unchanged.
+- **State when changed:** no ScienceWorld result existed.

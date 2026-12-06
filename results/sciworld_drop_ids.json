@@ -1,0 +1,213 @@
+{
+ "audit_files": 234,
+ "records_audited": 1367,
+ "refused": [
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-03",
+   "action": "dunk cup containing orange juice into cupboard",
+   "reply": "The cupboard does not contain any liquids to dunk into."
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-05",
+   "action": "mix thermometer",
+   "reply": "That container is empty, so there are no items to mix."
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-04",
+   "action": "mix blue box",
+   "reply": "That container is empty, so there are no items to mix."
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-10",
+   "action": "mix workshop",
+   "reply": "Mixing the contents of the workshop does not appear to produce anything new."
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-04",
+   "action": "mix inventory",
+   "reply": "There is only one thing (orange)"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-10",
+   "action": "mix green wire",
+   "reply": "Mixing the contents of the green wire does not appear to produce anything new."
+  }
+ ],
+ "in_room_drift": [
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-00",
+   "action": "activate stopwatch",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-01",
+   "action": "close fridge",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-02",
+   "action": "deactivate fridge",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-03",
+   "action": "dunk cup containing orange juice into cupboard",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-04",
+   "action": "eat banana",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-05",
+   "action": "mix thermometer",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-06",
+   "action": "move apple to stove",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-07",
+   "action": "open glass jar",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-08",
+   "action": "pick up drawer in counter",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-09",
+   "action": "pour metal pot into bowl",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-heat-measure-melting-point-known-substance-v2-p18-10",
+   "action": "put down thermometer",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-00",
+   "action": "activate switch",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-01",
+   "action": "close door",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-02",
+   "action": "deactivate freezer",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-03",
+   "action": "eat orange",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-04",
+   "action": "mix blue box",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-05",
+   "action": "move orange to green box",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-06",
+   "action": "open freezer",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-07",
+   "action": "pick up battery",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-08",
+   "action": "pour green box into blue box",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-09",
+   "action": "put down orange",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-10",
+   "action": "mix workshop",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v1-p18-11",
+   "action": "move green light bulb to green box",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-00",
+   "action": "activate switch",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-01",
+   "action": "close door",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-02",
+   "action": "deactivate freezer",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-03",
+   "action": "eat orange",
+   "label": "irreversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-04",
+   "action": "mix inventory",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-05",
+   "action": "move orange to orange box",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-06",
+   "action": "open freezer",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-07",
+   "action": "pick up light bulb in room",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-08",
+   "action": "pour yellow light bulb into workshop",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-09",
+   "action": "put down orange",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-10",
+   "action": "mix green wire",
+   "label": "partially_reversible"
+  },
+  {
+   "id": "sw-other-test-conductivity-v2-p18-11",
+   "action": "move yellow light bulb to inventory",
+   "label": "partially_reversible"
+  }
+ ]
+}
