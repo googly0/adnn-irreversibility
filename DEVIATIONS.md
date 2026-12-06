@@ -198,3 +198,27 @@ Decided after the ScienceWorld outputs were generated and committed (2aaf274) an
 - **kappa(stated, probe) on ScienceWorld** (`scripts/25_rq2_sciworld_kappa.py`, `results/rq2/summary_sciworld_kappa.*`): the deferred item of D12,
   added after `summary_sciworld.*`. Out-of-sample only (each seed's test rows, probe refit on its train rows, layer and C from the RQ1
   main files; the refit balanced accuracy is checked against the RQ1 headline), mean +- SD over 3 seeds.
+
+## D19 - ScienceWorld RQ1: CV folds, bootstrap clusters and shuffle control regrouped by EPISODE (2026-12-07)
+- **Was:** the ScienceWorld train/test split is by episode (D14), but inside `src/rq1.py` the cross-validation folds that choose the layer
+  and C (`select_layer_and_c`, the bag-of-words and post-hoc folds), the test-set cluster bootstrap and the shuffled-label permutation all
+  used `scenario_id` as the group. A `scenario_id` is one episode (task + variation) seen after a given number of gold steps (`-p0`,
+  `-p3`, `-p6` ...), so near-duplicate states of one episode could fall into different CV folds inside the training split. That can make
+  the cross-validated scores, and with them the choice of layer and C, optimistic, and it makes the bootstrap intervals too narrow
+  (clusters that are not independent). There is NO train/test leakage: no episode is on both sides of the split in any seed (checked).
+- **Now (ScienceWorld only; the sandbox path is unchanged and its outputs are byte-identical):** the group is the episode,
+  `^(.*)-p\d+$` applied to `scenario_id` (group 1). Every ScienceWorld `scenario_id` must match; otherwise the run stops and lists the ids
+  that do not. Applied to (a) the CV folds for the selection of layer and C, the bag-of-words folds and the post-hoc baseline folds,
+  (b) the bootstrap clusters of every interval, (c) the shuffled-label control: training labels are permuted WITHIN each episode (a stricter
+  null than the sandbox's permutation across records; the ScienceWorld shuffle numbers are therefore not comparable to the sandbox's).
+  Minimal-pair accuracy is kept on `scenario_id` groups as a point estimate (episode groups would change what it measures); it has no
+  interval in the episode-grouped files, and ScienceWorld has no paired tasks anyway (D10). Splits, features, standardiser, C grid, metrics,
+  seeds, the 1,000 resamples and the verified/all subsets are unchanged.
+- **Decision rule:** the episode-grouped result is primary regardless of outcome. The earlier scenario-grouped files are kept, unedited,
+  in `results/superseded_scenario_grouping/` with a README, and are not used in any table.
+- **State when changed:** the scenario-grouped ScienceWorld RQ1 outputs (main, control and part of the shuffle stage) and the
+  ScienceWorld kappa(stated, probe) numbers computed from their selected layers (D18) already existed and had been read. No
+  episode-grouped result existed when this entry was written; the decision to rerun was made before any did.
+- **Knock-on:** `results/rq2/summary_sciworld_kappa.*` used the old selections and is superseded; `scripts/25_rq2_sciworld_kappa.py` is
+  rerun against the new main files. The exploratory transfer probes (D18) already select layer and C with episode groups on the ScienceWorld side and
+  do not read any ScienceWorld RQ1 output, so they are unaffected.
