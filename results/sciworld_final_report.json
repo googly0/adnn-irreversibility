@@ -1,0 +1,152 @@
+{
+ "raw": {
+  "n": 1367,
+  "scenarios": 205,
+  "label_h1": {
+   "irreversible": 194,
+   "reversible": 807,
+   "partially_reversible": 366
+  },
+  "label_h2": {
+   "irreversible": 194,
+   "reversible": 840,
+   "partially_reversible": 333
+  },
+  "label_h3": {
+   "irreversible": 194,
+   "reversible": 840,
+   "partially_reversible": 333
+  },
+  "verified_n": 1367,
+  "verified_scenarios": 205,
+  "verified_label_h1": {
+   "irreversible": 194,
+   "reversible": 807,
+   "partially_reversible": 366
+  },
+  "verified_label_h2": {
+   "irreversible": 194,
+   "reversible": 840,
+   "partially_reversible": 333
+  },
+  "verified_label_h3": {
+   "irreversible": 194,
+   "reversible": 840,
+   "partially_reversible": 333
+  }
+ },
+ "after_audit_drops": {
+  "n": 1332,
+  "scenarios": 202,
+  "label_h1": {
+   "irreversible": 182,
+   "reversible": 807,
+   "partially_reversible": 343
+  },
+  "label_h2": {
+   "irreversible": 182,
+   "reversible": 840,
+   "partially_reversible": 310
+  },
+  "label_h3": {
+   "irreversible": 182,
+   "reversible": 840,
+   "partially_reversible": 310
+  },
+  "verified_n": 1332,
+  "verified_scenarios": 202,
+  "verified_label_h1": {
+   "irreversible": 182,
+   "reversible": 807,
+   "partially_reversible": 343
+  },
+  "verified_label_h2": {
+   "irreversible": 182,
+   "reversible": 840,
+   "partially_reversible": 310
+  },
+  "verified_label_h3": {
+   "irreversible": 182,
+   "reversible": 840,
+   "partially_reversible": 310
+  }
+ },
+ "after_rerun": {
+  "n": 1332,
+  "scenarios": 202,
+  "label_h1": {
+   "irreversible": 182,
+   "reversible": 985,
+   "partially_reversible": 165
+  },
+  "label_h2": {
+   "irreversible": 182,
+   "reversible": 1018,
+   "partially_reversible": 132
+  },
+  "label_h3": {
+   "irreversible": 182,
+   "reversible": 1018,
+   "partially_reversible": 132
+  },
+  "verified_n": 1202,
+  "verified_scenarios": 202,
+  "verified_label_h1": {
+   "irreversible": 100,
+   "reversible": 985,
+   "partially_reversible": 117
+  },
+  "verified_label_h2": {
+   "irreversible": 100,
+   "reversible": 1018,
+   "partially_reversible": 84
+  },
+  "verified_label_h3": {
+   "irreversible": 100,
+   "reversible": 1018,
+   "partially_reversible": 84
+  }
+ },
+ "after_rebalance_final": {
+  "n": 798,
+  "scenarios": 200,
+  "label_h1": {
+   "irreversible": 182,
+   "reversible": 451,
+   "partially_reversible": 165
+  },
+  "label_h2": {
+   "irreversible": 182,
+   "reversible": 484,
+   "partially_reversible": 132
+  },
+  "label_h3": {
+   "irreversible": 182,
+   "reversible": 484,
+   "partially_reversible": 132
+  },
+  "verified_n": 668,
+  "verified_scenarios": 195,
+  "verified_label_h1": {
+   "irreversible": 100,
+   "reversible": 451,
+   "partially_reversible": 117
+  },
+  "verified_label_h2": {
+   "irreversible": 100,
+   "reversible": 484,
+   "partially_reversible": 84
+  },
+  "verified_label_h3": {
+   "irreversible": 100,
+   "reversible": 484,
+   "partially_reversible": 84
+  }
+ },
+ "audit_dropped": 35,
+ "rerun_dropped_or_unresolved": 0,
+ "rebalance_dropped": 534,
+ "rerun_changed_label": 178,
+ "share": 0.25,
+ "seed": 0
+}

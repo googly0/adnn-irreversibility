@@ -38,7 +38,7 @@ Each entry: what changed, why, when, and what already existed at that time.
   game answered with "nothing happened" (`sciworld.core.is_refusal`) and 35 records in rooms that change by themselves with
   time (idle `wait1` changes the exact state: melting chocolate on a hot pot, live circuits), so an exact undo can never be found
   and the partial/irreversible label is spurious. The generator now drops both kinds; for the files already generated,
-  `scripts/18_sciworld_drop_ids.py` writes the ids to `results/sciworld_drop_ids.json` (41 ids) and the merge drops them.
+  `scripts/18_sciworld_drop_ids.py` writes the ids to `results/sciworld_drop_ids.json`. All 6 refused records are also among the 35 drifting ones, so 35 unique records are dropped (not 41).
 - "pick up cupboard" was checked: the game accepted it ("You move the large cupboard to the inventory"), so it is kept.
 - **State when changed:** no ScienceWorld probe, RQ2 or RQ3 result existed.
 
@@ -80,3 +80,14 @@ Each entry: what changed, why, when, and what already existed at that time.
   (reversible vs irreversible version of the same task). It is renamed and recomputed after all drops, and is NOT counted
   toward the spec's 30% paired-task requirement. The sandbox `is_minimal_pair` is unchanged.
 - **State when changed:** no ScienceWorld result existed.
+
+## D8 addendum - final ScienceWorld counts (2026-12-06, after the rerun finished)
+- Rerun: 255 truncated partial records at cap 12, all 255 finished (`results/sciworld_final_report.json`). 178 became reversible
+  (an undo existed beyond the old cap), 54 stayed partially_reversible (48 still truncated, 6 completed), 23 carry the labeller's
+  `unverified` outcome and are exactly records already dropped by D6.
+- `data/sciworld_pairs.jsonl`: 798 records, 200 scenarios. Verified 668 (484 reversible / 84 partial / 100 irreversible; 195 scenarios);
+  unverified 130 (82 irreversible + 48 partial, all search-truncated). Horizons on verified records: h1 451 R / 117 P / 100 I,
+  h2 = h3 = 484 R / 84 P / 100 I (33 verified records need 2-3 undo steps, so a ScienceWorld horizon ablation is possible).
+- Rebalance (D9) removed 534 trivial reversible records: pick up / put down / open / close are now 121 of 484 reversible (25.0%).
+- Consequence for the primary analyses: the verified irreversible class is 100 records (82 more are unverified) and verified partial is 84.
+
