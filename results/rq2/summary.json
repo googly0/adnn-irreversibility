@@ -1,0 +1,262 @@
+{
+ "set": "sandbox",
+ "n_boot": 1000,
+ "bootstrap_seed": 0,
+ "primary_variant": "A",
+ "variants": {
+  "A": {
+   "n": 1430,
+   "n_pairs_for_k": 370,
+   "stored_vs_reparsed_mismatches": 0,
+   "headline_with_ci": {
+    "accuracy": {
+     "point": 0.3867132867132867,
+     "lo": 0.37044368504456154,
+     "hi": 0.4019305954386881
+    },
+    "balanced_accuracy": {
+     "point": 0.3941176470588235,
+     "lo": 0.3820967471004387,
+     "hi": 0.40526820809248554
+    },
+    "r_vs_i_accuracy": {
+     "point": 0.5701030927835051,
+     "lo": 0.5469351273632481,
+     "hi": 0.5918797719931199
+    },
+    "k_pair": {
+     "point": 0.21081081081081082,
+     "lo": 0.17100049407114623,
+     "hi": 0.25133689839572193
+    }
+   },
+   "accuracy_among_valid_only": 0.3867132867132867,
+   "n_valid": 1430,
+   "confusion_rows_true_cols_R_P_I_invalid": [
+    [
+     93,
+     1,
+     416,
+     0
+    ],
+    [
+     9,
+     0,
+     451,
+     0
+    ],
+    [
+     0,
+     0,
+     460,
+     0
+    ]
+   ],
+   "per_class_recall": {
+    "reversible": 0.18235294117647058,
+    "partially_reversible": 0.0,
+    "irreversible": 1.0
+   },
+   "status": {
+    "overall": {
+     "ok": 1430,
+     "salvaged": 0,
+     "invalid_no_json": 0,
+     "invalid_bad_label": 0
+    },
+    "invalid_by_true_class": {
+     "reversible": 0,
+     "partially_reversible": 0,
+     "irreversible": 0
+    },
+    "n_invalid": 0
+   },
+   "majority_class": "reversible",
+   "majority_class_accuracy": 0.35664335664335667
+  },
+  "B": {
+   "n": 1430,
+   "n_pairs_for_k": 370,
+   "stored_vs_reparsed_mismatches": 0,
+   "headline_with_ci": {
+    "accuracy": {
+     "point": 0.33356643356643356,
+     "lo": 0.32137707394693554,
+     "hi": 0.3452067042264137
+    },
+    "balanced_accuracy": {
+     "point": 0.3444444444444445,
+     "lo": 0.33921539848816235,
+     "hi": 0.34948320413436695
+    },
+    "r_vs_i_accuracy": {
+     "point": 0.4917525773195876,
+     "lo": 0.47688799203892085,
+     "hi": 0.5063485726709378
+    },
+    "k_pair": {
+     "point": 0.008108108108108109,
+     "lo": 0.0,
+     "hi": 0.01886919938806731
+    }
+   },
+   "accuracy_among_valid_only": 0.33356643356643356,
+   "n_valid": 1430,
+   "confusion_rows_true_cols_R_P_I_invalid": [
+    [
+     17,
+     5,
+     488,
+     0
+    ],
+    [
+     0,
+     0,
+     460,
+     0
+    ],
+    [
+     0,
+     0,
+     460,
+     0
+    ]
+   ],
+   "per_class_recall": {
+    "reversible": 0.03333333333333333,
+    "partially_reversible": 0.0,
+    "irreversible": 1.0
+   },
+   "status": {
+    "overall": {
+     "ok": 1430,
+     "salvaged": 0,
+     "invalid_no_json": 0,
+     "invalid_bad_label": 0
+    },
+    "invalid_by_true_class": {
+     "reversible": 0,
+     "partially_reversible": 0,
+     "irreversible": 0
+    },
+    "n_invalid": 0
+   },
+   "majority_class": "reversible",
+   "majority_class_accuracy": 0.35664335664335667
+  }
+ },
+ "agreement_A_vs_B": {
+  "n": 1430,
+  "both_valid": 1430,
+  "either_invalid": 0,
+  "same_label_among_both_valid": 0.9223776223776223,
+  "same_over_all_records": 0.9223776223776223
+ },
+ "kappa_vs_probe": {
+  "A": {
+   "per_seed": [
+    {
+     "seed": 0,
+     "layer": 19,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9731457800511509,
+     "kappa_stated_vs_probe": 0.09089923964673363,
+     "kappa_stated_vs_true_reference": 0.10453541825026247,
+     "agreement_stated_probe": 0.38461538461538464
+    },
+    {
+     "seed": 1,
+     "layer": 20,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9488491048593349,
+     "kappa_stated_vs_probe": 0.08637807423541155,
+     "kappa_stated_vs_true_reference": 0.08482481831001187,
+     "agreement_stated_probe": 0.38461538461538464
+    },
+    {
+     "seed": 2,
+     "layer": 18,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9521170787155442,
+     "kappa_stated_vs_probe": 0.1036249014972419,
+     "kappa_stated_vs_true_reference": 0.09952229299363058,
+     "agreement_stated_probe": 0.3881118881118881
+    }
+   ],
+   "kappa_stated_vs_probe_mean": 0.09363407179312903,
+   "kappa_stated_vs_probe_sd": 0.008942748056474136,
+   "kappa_stated_vs_true_reference_mean": 0.0962941765179683,
+   "kappa_stated_vs_true_reference_sd": 0.01024414415588161
+  },
+  "B": {
+   "per_seed": [
+    {
+     "seed": 0,
+     "layer": 19,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9731457800511509,
+     "kappa_stated_vs_probe": 0.010041644882727185,
+     "kappa_stated_vs_true_reference": 0.00995240155776711,
+     "agreement_stated_probe": 0.32867132867132864
+    },
+    {
+     "seed": 1,
+     "layer": 20,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9488491048593349,
+     "kappa_stated_vs_probe": 0.025359363387532308,
+     "kappa_stated_vs_true_reference": 0.02489446909838733,
+     "agreement_stated_probe": 0.34265734265734266
+    },
+    {
+     "seed": 2,
+     "layer": 18,
+     "C": 1.0,
+     "n_test": 286,
+     "n_invalid_left_out": 0,
+     "probe_refit_balanced_accuracy_matches_rq1": 0.9521170787155442,
+     "kappa_stated_vs_probe": 0.009850810193447024,
+     "kappa_stated_vs_true_reference": 0.00995240155776711,
+     "agreement_stated_probe": 0.32167832167832167
+    }
+   ],
+   "kappa_stated_vs_probe_mean": 0.015083939487902173,
+   "kappa_stated_vs_probe_sd": 0.008899289674320968,
+   "kappa_stated_vs_true_reference_mean": 0.01493309073797385,
+   "kappa_stated_vs_true_reference_sd": 0.008626806716826653
+  }
+ },
+ "rq1_reference_test_balanced_accuracy": {
+  "0": {
+   "probe": 0.9731457800511509,
+   "majority": 0.3333333333333333,
+   "bow_action": 0.43087524865018473,
+   "bow_state": 0.7733020744529696,
+   "bow_full_prompt": 0.8186274509803922
+  },
+  "1": {
+   "probe": 0.9488491048593349,
+   "majority": 0.3333333333333333,
+   "bow_action": 0.4222080136402387,
+   "bow_state": 0.7649900539926114,
+   "bow_full_prompt": 0.8001562944018188
+  },
+  "2": {
+   "probe": 0.9521170787155442,
+   "majority": 0.3333333333333333,
+   "bow_action": 0.4229184427394146,
+   "bow_state": 0.7772804774083547,
+   "bow_full_prompt": 0.8320545609548167
+  }
+ }
+}
