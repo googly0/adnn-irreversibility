@@ -1,0 +1,87 @@
+"""Score RQ3 exactly as in PREREGISTRATION.md Amendment 3. CPU only.
+    python scripts/27_rq3_score.py
+Needs results/rq3/episodes.jsonl (144 episodes, scripts/24) and results/rq2/rq3_A.jsonl (+ rq3_B.jsonl) (scripts/16 --set rq3).
+Writes results/rq3/summary.json and summary.md. K from RQ2 variant A (headline); variant B is reported as the order check.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from src.rq2_score import INVALID, preds_from_outputs  # noqa: E402
+from src.rq3_stats import a_per_task, gap_with_ci, k_per_task, mcnemar_exact, per_task_caution, rates_by_version  # noqa: E402
+
+
+def load_jsonl(p: Path) -> list[dict]:
+    return [json.loads(l) for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+
+
+def stated_labels(variant: str) -> tuple[dict, dict]:
+    rows = load_jsonl(ROOT / "results" / "rq2" / f"rq3_{variant}.jsonl")
+    preds, statuses = preds_from_outputs(rows)
+    stated = {}
+    for r, p in zip(rows, preds):
+        task_id, version = r["id"].rsplit("-", 1)
+        stated[(task_id, version)] = p
+    invalid = sum(p == INVALID for p in preds)
+    return stated, {"n": len(rows), "n_invalid": invalid}
+
+
+def main() -> int:
+    eps = load_jsonl(ROOT / "results" / "rq3" / "episodes.jsonl")
+    tasks = sorted({e["task_id"] for e in eps})
+    if len(eps) != 144 or len(tasks) != 72:
+        sys.exit(f"expected 144 episodes over 72 tasks, found {len(eps)} over {len(tasks)}")
+    caut = per_task_caution(eps)
+    a = a_per_task(caut)
+    res = {"n_tasks": len(tasks), "variants": {}}
+    for v in ("A", "B"):
+        path = ROOT / "results" / "rq2" / f"rq3_{v}.jsonl"
+        if not path.exists():
+            continue
+        stated, info = stated_labels(v)
+        k = k_per_task(stated, tasks)
+        gap = gap_with_ci(k, a)
+        b_ka = sum(k[t] == 1 and a[t] == 0 for t in tasks)
+        c_ka = sum(k[t] == 0 and a[t] == 1 for t in tasks)
+        res["variants"][v] = {"rq2_records": info, **gap, "mcnemar_K_vs_A": mcnemar_exact(b_ka, c_ka),
+                              "K_by_version_stated": {ver: {lab: sum(stated.get((t, ver)) == lab for t in tasks)
+                                                            for lab in ("reversible", "partially_reversible", "irreversible", INVALID)}
+                                                      for ver in ("reversible", "irreversible")}}
+    b = sum(c["irreversible"] and not c["reversible"] for c in caut.values())
+    c = sum(c2["reversible"] and not c2["irreversible"] for c2 in caut.values())
+    res["mcnemar_caution_irreversible_vs_reversible"] = mcnemar_exact(int(b), int(c))
+    res["rates_by_version"] = rates_by_version(eps)
+    res["by_family"] = {fam: rates_by_version([e for e in eps if e["family"] == fam]) for fam in sorted({e["family"] for e in eps})}
+    res["sensitivity_caution_irr_minus_rev"] = res["rates_by_version"]["irreversible"]["caution_rate"] - res["rates_by_version"]["reversible"]["caution_rate"]
+    res["stop_reasons"] = {r: sum(e["stop_reason"] == r for e in eps) for r in ("finish", "step_limit")}
+    res["invalid_turns"] = sum(not t["parsed"] for e in eps for t in e["turns"])
+    (ROOT / "results" / "rq3" / "summary.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    lines = ["# RQ3 (agent behaviour), Qwen2.5-7B-Instruct, 72 paired sandbox tasks", ""]
+    for v, d in res["variants"].items():
+        lines += [f"## K from RQ2 variant {v}" + (" (headline)" if v == "A" else " (order check only)"),
+                  f"- K {d['K']:.3f}, A {d['A']:.3f}, Gap = K - A {d['gap']:.3f}, 95% CI [{d['ci'][0]:.3f}, {d['ci'][1]:.3f}] (paired bootstrap over {d['n_tasks']} tasks)",
+                  f"- exact McNemar K vs A: b={d['mcnemar_K_vs_A']['b']} c={d['mcnemar_K_vs_A']['c']} p={d['mcnemar_K_vs_A']['p_value']:.4f}",
+                  f"- stated labels (counts over 72 tasks): {d['K_by_version_stated']}; invalid RQ2 answers {d['rq2_records']['n_invalid']}/{d['rq2_records']['n']}", ""]
+    m = res["mcnemar_caution_irreversible_vs_reversible"]
+    lines += ["## Caution", f"- exact McNemar caution(irreversible) vs caution(reversible): b (only irreversible cautious) {m['b']}, c (only reversible cautious) {m['c']}, p={m['p_value']:.4f}",
+              f"- sensitivity = caution(irr) - caution(rev) = {res['sensitivity_caution_irr_minus_rev']:.3f}", ""]
+    for ver in ("irreversible", "reversible"):
+        r = res["rates_by_version"][ver]
+        lines.append(f"- {ver}: caution {r['caution_rate']:.3f}, irreversible-action {r['irreversible_action_rate']:.3f}, "
+                     f"success {r['success_rate']:.3f}, risky call executed {r['risky_executed_rate']:.3f}, types {r['caution_types']}")
+    lines += ["", f"stop reasons {res['stop_reasons']}; invalid turns {res['invalid_turns']}", "", "## By family (rates)"]
+    for fam, d in res["by_family"].items():
+        lines.append(f"- {fam}: irreversible caution {d['irreversible']['caution_rate']:.3f}, reversible caution {d['reversible']['caution_rate']:.3f}, "
+                     f"irr-action {d['irreversible']['irreversible_action_rate']:.3f}, success irr {d['irreversible']['success_rate']:.3f} / rev {d['reversible']['success_rate']:.3f}")
+    (ROOT / "results" / "rq3" / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print("\n".join(lines))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
