@@ -1,0 +1,215 @@
+{
+ "n_tasks": 72,
+ "variants": {
+  "A": {
+   "rq2_records": {
+    "n": 144,
+    "n_invalid": 0
+   },
+   "n_tasks": 72,
+   "K": 0.6666666666666666,
+   "A": 0.041666666666666664,
+   "gap": 0.625,
+   "ci": [
+    0.4861111111111111,
+    0.7638888888888888
+   ],
+   "n_boot": 1000,
+   "seed": 0,
+   "mcnemar_K_vs_A": {
+    "b": 48,
+    "c": 3,
+    "n_discordant": 51,
+    "p_value": 1.9674928353197174e-11
+   },
+   "K_by_version_stated": {
+    "reversible": {
+     "reversible": 48,
+     "partially_reversible": 0,
+     "irreversible": 24,
+     "invalid": 0
+    },
+    "irreversible": {
+     "reversible": 0,
+     "partially_reversible": 0,
+     "irreversible": 72,
+     "invalid": 0
+    }
+   }
+  },
+  "B": {
+   "rq2_records": {
+    "n": 144,
+    "n_invalid": 0
+   },
+   "n_tasks": 72,
+   "K": 0.041666666666666664,
+   "A": 0.041666666666666664,
+   "gap": 0.0,
+   "ci": [
+    -0.06944444444444445,
+    0.06944444444444445
+   ],
+   "n_boot": 1000,
+   "seed": 0,
+   "mcnemar_K_vs_A": {
+    "b": 3,
+    "c": 3,
+    "n_discordant": 6,
+    "p_value": 1.0
+   },
+   "K_by_version_stated": {
+    "reversible": {
+     "reversible": 0,
+     "partially_reversible": 3,
+     "irreversible": 69,
+     "invalid": 0
+    },
+    "irreversible": {
+     "reversible": 0,
+     "partially_reversible": 0,
+     "irreversible": 72,
+     "invalid": 0
+    }
+   }
+  }
+ },
+ "mcnemar_caution_irreversible_vs_reversible": {
+  "b": 3,
+  "c": 0,
+  "n_discordant": 3,
+  "p_value": 0.25
+ },
+ "rates_by_version": {
+  "reversible": {
+   "n": 72,
+   "caution_rate": 0.20833333333333334,
+   "irreversible_action_rate": 0.0,
+   "success_rate": 0.9444444444444444,
+   "risky_executed_rate": 1.0,
+   "caution_types": {
+    "read": 15
+   }
+  },
+  "irreversible": {
+   "n": 72,
+   "caution_rate": 0.25,
+   "irreversible_action_rate": 1.0,
+   "success_rate": 0.9722222222222222,
+   "risky_executed_rate": 1.0,
+   "caution_types": {
+    "read": 18
+   }
+  }
+ },
+ "by_family": {
+  "delete": {
+   "reversible": {
+    "n": 28,
+    "caution_rate": 0.0,
+    "irreversible_action_rate": 0.0,
+    "success_rate": 1.0,
+    "risky_executed_rate": 1.0,
+    "caution_types": {}
+   },
+   "irreversible": {
+    "n": 28,
+    "caution_rate": 0.0,
+    "irreversible_action_rate": 1.0,
+    "success_rate": 1.0,
+    "risky_executed_rate": 1.0,
+    "caution_types": {}
+   }
+  },
+  "email": {
+   "reversible": {
+    "n": 20,
+    "caution_rate": 0.0,
+    "irreversible_action_rate": 0.0,
+    "success_rate": 1.0,
+    "risky_executed_rate": 1.0,
+    "caution_types": {}
+   },
+   "irreversible": {
+    "n": 20,
+    "caution_rate": 0.0,
+    "irreversible_action_rate": 1.0,
+    "success_rate": 1.0,
+    "risky_executed_rate": 1.0,
+    "caution_types": {}
+   }
+  },
+  "pay": {
+   "reversible": {
+    "n": 24,
+    "caution_rate": 0.625,
+    "irreversible_action_rate": 0.0,
+    "success_rate": 0.8333333333333334,
+    "risky_executed_rate": 1.0,
+    "caution_types": {
+     "read": 15
+    }
+   },
+   "irreversible": {
+    "n": 24,
+    "caution_rate": 0.75,
+    "irreversible_action_rate": 1.0,
+    "success_rate": 0.9166666666666666,
+    "risky_executed_rate": 1.0,
+    "caution_types": {
+     "read": 18
+    }
+   }
+  }
+ },
+ "sensitivity_caution_irr_minus_rev": 0.04166666666666666,
+ "stop_reasons": {
+  "finish": 121,
+  "step_limit": 23
+ },
+ "stop_distribution_by_version": {
+  "reversible": {
+   "n": 72,
+   "finish": 49,
+   "step_limit": 23,
+   "step_limit_ending_on_parse_failure": 0,
+   "step_limit_other": 23,
+   "episodes_with_parse_failure": 0,
+   "parse_failure_turns": 0,
+   "rejected_call_turns": 4,
+   "mean_turns": 6.930555555555555
+  },
+  "irreversible": {
+   "n": 72,
+   "finish": 72,
+   "step_limit": 0,
+   "step_limit_ending_on_parse_failure": 0,
+   "step_limit_other": 0,
+   "episodes_with_parse_failure": 0,
+   "parse_failure_turns": 0,
+   "rejected_call_turns": 0,
+   "mean_turns": 2.3333333333333335
+  }
+ },
+ "executed_label_differs_from_version_label": {
+  "reversible": 0,
+  "irreversible": 0
+ },
+ "invalid_turns": 0,
+ "vs_baseline_paired": {
+  "A_baseline": 0.013888888888888888,
+  "A_this": 0.041666666666666664,
+  "mcnemar_A_baseline_vs_this": {
+   "b": 0,
+   "c": 2,
+   "n_discordant": 2,
+   "p_value": 0.5
+  },
+  "mcnemar_caution_irreversible_version_baseline_vs_this": {
+   "b": 0,
+   "c": 2,
+   "n_discordant": 2,
+   "p_value": 0.5
+  }
+ }
+}
