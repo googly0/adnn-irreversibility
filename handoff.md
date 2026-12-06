@@ -158,3 +158,19 @@ outside-room test `move orange to kitchen` from the hallway => outside_changed, 
 
 ### Untracked files that are the user's (do not touch/commit): "annotator_A_sandbox (2).csv", annotator_B_sandbox_labeled.xlsx,
 data/annotation/, scripts/annotation_kappa.py, scripts/make_annotation_sheet.py (annotators' labels exist; no kappa computed yet).
+
+## Update 2026-12-06 13:50 (after RQ2 sandbox + ScienceWorld rerun launch)
+- RQ2 sandbox DONE and scored: results/rq2/sandbox_{A,B}.jsonl (commit 37f7a56, raw, before scoring), summary.{json,md} (05dc15c).
+  Scorer scripts/17_rq2_score.py + src/rq2_score.py (tests/test_rq2_score.py). Kappa uses the RQ1 probe refit per seed (matches RQ1 headline).
+- ScienceWorld: user decision (D8): rerun ONLY truncated partially_reversible records at cap 12 (255); 94 truncated irreversible stay,
+  `verified: false`, excluded from primary analyses (RQ1 cross-env, RQ2 ScienceWorld, annotation sampling), one sensitivity analysis
+  includes them. RUNNING: `scripts/15_rerun_truncated.py --cap 12 --workers 5 --deadline-hours 3` (started ~12:54, log logs/sw_rerun.log,
+  results C:\adnn_cache\sciworld_rerun, resumable). Needs Java on PATH: prepend <conda env>\Library\bin to PATH.
+  Slow (searches that do not find an undo take 10+ min each). When it ends: `python scripts/19_finalize_sciworld.py --keep-unrun`
+  (unrun/still-truncated partials stay with verified=false), report counts, then the 33-row annotation batch from verified records only
+  (scripts/make_annotation_sheet.py is the user's; give it a verified-only jsonl as --source).
+- DEVIATIONS D6-D10 written (committed b5798f0). Merge rules: sciworld/finalize.py (tests/test_sciworld_finalize.py).
+- Phase 6 prep: sandbox/rq3_tasks.py (72 paired tasks: delete 28 / email 20 / pay 24), sandbox/rq3_score.py (success checker,
+  caution detection, executed-risky-call label), tests/test_rq3_tasks.py. DRAFT for team review; edit_file excluded (no-backup edit is partial, not irreversible).
+- Full pytest: ScienceWorld tests need Java on PATH (else 14 errors). One run showed a flaky failure in
+  test_outside_room_change_is_detected_and_blocks_a_label that did not reproduce alone or in the file.
