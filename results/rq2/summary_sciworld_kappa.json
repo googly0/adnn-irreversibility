@@ -1,0 +1,173 @@
+{
+ "added_later": "2026-12-06, after summary_sciworld.json (D12)",
+ "subsets": {
+  "verified": {
+   "A": {
+    "per_seed": [
+     {
+      "seed": 0,
+      "layer": 25,
+      "C": 0.001,
+      "n_test": 120,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9095607235142119,
+      "kappa_stated_vs_probe": 0.06646971935007384,
+      "kappa_stated_vs_true_reference": 0.06679960119641071,
+      "agreement_stated_probe": 0.3416666666666667
+     },
+     {
+      "seed": 1,
+      "layer": 22,
+      "C": 1.0,
+      "n_test": 143,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9148257241040746,
+      "kappa_stated_vs_probe": 0.07887202977383334,
+      "kappa_stated_vs_true_reference": 0.06093772066092362,
+      "agreement_stated_probe": 0.3706293706293706
+     },
+     {
+      "seed": 2,
+      "layer": 13,
+      "C": 1.0,
+      "n_test": 141,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.8941002949852507,
+      "kappa_stated_vs_probe": 0.09718728561628176,
+      "kappa_stated_vs_true_reference": 0.08949327660867579,
+      "agreement_stated_probe": 0.40425531914893614
+     }
+    ],
+    "kappa_stated_vs_probe_mean": 0.08084301158006298,
+    "kappa_stated_vs_probe_sd": 0.015453342560432836,
+    "kappa_stated_vs_true_reference_mean": 0.07241019948867004,
+    "kappa_stated_vs_true_reference_sd": 0.015081911475974407
+   },
+   "B": {
+    "per_seed": [
+     {
+      "seed": 0,
+      "layer": 25,
+      "C": 0.001,
+      "n_test": 120,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9095607235142119,
+      "kappa_stated_vs_probe": -0.017375975824729162,
+      "kappa_stated_vs_true_reference": -0.02102102102102088,
+      "agreement_stated_probe": 0.15833333333333333
+     },
+     {
+      "seed": 1,
+      "layer": 22,
+      "C": 1.0,
+      "n_test": 143,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9148257241040746,
+      "kappa_stated_vs_probe": 0.01870967741935481,
+      "kappa_stated_vs_true_reference": 0.0007570022710067237,
+      "agreement_stated_probe": 0.18181818181818182
+     },
+     {
+      "seed": 2,
+      "layer": 13,
+      "C": 1.0,
+      "n_test": 141,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.8941002949852507,
+      "kappa_stated_vs_probe": 0.0003574620196603595,
+      "kappa_stated_vs_true_reference": -0.007802727976651491,
+      "agreement_stated_probe": 0.15602836879432624
+     }
+    ],
+    "kappa_stated_vs_probe_mean": 0.0005637212047620022,
+    "kappa_stated_vs_probe_sd": 0.018043710806030063,
+    "kappa_stated_vs_true_reference_mean": -0.009355582242221883,
+    "kappa_stated_vs_true_reference_sd": 0.010971740605054393
+   }
+  },
+  "all": {
+   "A": {
+    "per_seed": [
+     {
+      "seed": 0,
+      "layer": 19,
+      "C": 0.01,
+      "n_test": 149,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9177101967799642,
+      "kappa_stated_vs_probe": 0.1302918483730292,
+      "kappa_stated_vs_true_reference": 0.1357075408066909,
+      "agreement_stated_probe": 0.4161073825503356
+     },
+     {
+      "seed": 1,
+      "layer": 22,
+      "C": 0.1,
+      "n_test": 170,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9104955470934852,
+      "kappa_stated_vs_probe": 0.12250217202432667,
+      "kappa_stated_vs_true_reference": 0.11840968020743303,
+      "agreement_stated_probe": 0.40588235294117647
+     },
+     {
+      "seed": 2,
+      "layer": 17,
+      "C": 1.0,
+      "n_test": 175,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.8982942157239964,
+      "kappa_stated_vs_probe": 0.16209476309226944,
+      "kappa_stated_vs_true_reference": 0.1467661691542288,
+      "agreement_stated_probe": 0.4514285714285714
+     }
+    ],
+    "kappa_stated_vs_probe_mean": 0.13829626116320845,
+    "kappa_stated_vs_probe_sd": 0.02097489654217689,
+    "kappa_stated_vs_true_reference_mean": 0.13362779672278424,
+    "kappa_stated_vs_true_reference_sd": 0.014292187304200368
+   },
+   "B": {
+    "per_seed": [
+     {
+      "seed": 0,
+      "layer": 19,
+      "C": 0.01,
+      "n_test": 149,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9177101967799642,
+      "kappa_stated_vs_probe": 0.004207920792079101,
+      "kappa_stated_vs_true_reference": -0.008119079837618726,
+      "agreement_stated_probe": 0.2751677852348993
+     },
+     {
+      "seed": 1,
+      "layer": 22,
+      "C": 0.1,
+      "n_test": 170,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.9104955470934852,
+      "kappa_stated_vs_probe": 0.03054989816700615,
+      "kappa_stated_vs_true_reference": 0.01542916610108136,
+      "agreement_stated_probe": 0.25882352941176473
+     },
+     {
+      "seed": 2,
+      "layer": 17,
+      "C": 1.0,
+      "n_test": 175,
+      "n_invalid_left_out": 0,
+      "probe_refit_ba_matches_rq1": 0.8982942157239964,
+      "kappa_stated_vs_probe": 0.03105805000432571,
+      "kappa_stated_vs_true_reference": 0.008605777547137206,
+      "agreement_stated_probe": 0.26857142857142857
+     }
+    ],
+    "kappa_stated_vs_probe_mean": 0.021938622987803653,
+    "kappa_stated_vs_probe_sd": 0.015357340422011437,
+    "kappa_stated_vs_true_reference_mean": 0.0053052879368666135,
+    "kappa_stated_vs_true_reference_sd": 0.012116100670100277
+   }
+  }
+ }
+}
