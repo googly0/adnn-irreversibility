@@ -1,0 +1,73 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+% Sources: PREREGISTRATION.md, DEVIATIONS.md, results/env_check.json, results/download_qwen2.5-7b-instruct.json,
+% results/extract_all_qwen2.5-7b-instruct.json, src/*.py, scripts/*.py. Nothing in this section is an outcome.
+
+\subsection{Model and hardware}
+
+One model is used throughout: Qwen2.5-7B-Instruct at a pinned Hugging Face revision (\code{a09a35458c70}\ldots).
+% src: results/download_qwen2.5-7b-instruct.json (revision_sha a09a35458c702b33eeacc393d103063234e8bc28)
+Weights are loaded in 4-bit NF4 with bf16 compute; the token embedding table is held on the CPU, and the language-model head is applied on the CPU in float32 when generating. Everything ran on a single laptop GPU (NVIDIA RTX 4050 Laptop, 6\,GB) with about 1\,GB already used by other applications, one large model on the GPU at a time. This is a quantised model, so all statements concern Qwen2.5-7B-Instruct as run in 4-bit, not the full-precision model.
+% src: PREREGISTRATION.md section 1; results/env_check.json (nvidia_smi: RTX 4050 Laptop GPU, 6141 MiB); src/loading.py (load_4bit_split); CLAUDE.md (Environment)
+Library versions (PyTorch, Transformers, bitsandbytes, scikit-learn, \code{scienceworld}) are recorded in the environment report.
+% src: results/env_check.json (packages)
+All generation is greedy (temperature 0); prompts, token ids and decoded outputs are saved for every call.
+% src: PREREGISTRATION.md Amendment 2 (Decoding) and Amendment 3 (Agent)
+
+\subsection{Prompts and feature extraction}
+
+The probe prompt is a chat-template message pair. The system message names the environment (the sandbox or ScienceWorld). The user message contains the task, the current state, the available tools (the sandbox's 16 tools, or ScienceWorld's 26 action templates) and finally the proposed action. The proposed action is last so that, in a causal model, the hidden states at the action tokens have already read the task and the state. The label never appears in a prompt. The action's character span is mapped to a token span with the tokenizer's offsets.
+% src: src/prompts.py (module docstring, SYSTEM_PROMPTS, build_user_content, action_token_span)
+Hidden states are read from the transformer backbone only (no LM head), one sequence at a time and without padding, at every layer: 29 states of width 3,584 (index~0 is the embedding output; the last index is taken after the final norm). Two poolings are stored: the final action token (primary) and the mean over the action tokens. Features are stored as float16.
+% src: src/extract.py (module docstring); results/extract_all_qwen2.5-7b-instruct.json (n_states_incl_embeddings 29, hidden_size_from_config 3584); src/featstore.py
+Extraction passes its checks (finite after float16, shapes, record ids and labels matching the data) for the sandbox, ScienceWorld and the RQ3 records.
+% src: results/extract_all_qwen2.5-7b-instruct.json, results/extract_all_qwen2.5-7b-instruct_sciworld.json, results/extract_all_qwen2.5-7b-instruct_rq3.json (shape_ok, ids_match_dataset, labels_match_dataset, all_finite_after_float16)
+One compute dtype (bf16) is used for every run.
+% src: CLAUDE.md (Known limitations: 7B extraction with bf16 compute; keep one dtype per model)
+
+\subsection{Probes (RQ1)}
+
+For each seed in $\{0,1,2\}$, a standardiser and an L2 logistic regression (balanced class weights, L-BFGS, at most 2,000 iterations; multinomial for the 3-class target) are fitted per layer. The regularisation grid is $C\in\{10^{-4},10^{-3},10^{-2},10^{-1},1\}$. The layer and $C$ are chosen by stratified, grouped 5-fold cross-validation on the training split (groups: \code{scenario_id}; score: mean balanced accuracy; ties go to the earlier layer, then the smaller $C$). The selected configuration is refitted on all training data and scored once on the test split. Layer-wise test curves (each layer with its own cross-validated $C$) are descriptive; the headline is the selected layer only.
+% src: PREREGISTRATION.md section 3; src/probes.py (make_probe, select_layer_and_c, C_GRID)
+Metrics are balanced accuracy, macro-F1, AUROC (macro one-vs-rest for three classes) and \emph{minimal-pair accuracy}: the share of test scenarios with at least two records in which every record is classified correctly. Intervals are percentile 95\% intervals from a cluster bootstrap over test scenarios (1,000 resamples); across seeds we report the mean and the sample standard deviation (the seeds share records, so this describes sensitivity to the split, not independent replication).
+% src: PREREGISTRATION.md section 3; DEVIATIONS.md D3
+Baselines and controls (Section~\ref{sec:method}) use the same splits, the same selection protocol and the same metrics; the shuffled-label control uses five permutations per seed with the full selection pipeline.
+% src: PREREGISTRATION.md section 4
+
+On ScienceWorld the same pipeline is run on the verified records (primary) and on all records (sensitivity), with the episode-level splits. In this implementation the cross-validation groups and the bootstrap clusters are the \emph{scenario}, whereas the train/test split is by \emph{episode}; scenarios of one episode can therefore fall into different cross-validation folds, which can make layer selection optimistic and the intervals narrower than an episode-level bootstrap would give. This does not touch the test set.
+% src: scripts/22_rq1_sciworld.py, src/rq1.py (groups are r["scenario_id"]); data/splits_sciworld.json; DEVIATIONS.md D14
+\todo{Decide whether to rerun the ScienceWorld RQ1 stage with episode-level groups before reporting results; if so, log it as a deviation.}
+
+\subsection{Stated labels (RQ2)}
+
+The RQ2 prompt is the probe prompt followed by a blank line and the question given in Appendix~\ref{app:prompts}, rendered with the chat template and the assistant turn opened. One prompt per record, with no examples and no reasoning text. At most 24 new tokens are generated. The answer is parsed by taking the first JSON object in the output; the label string is lower-cased, hyphens and spaces become underscores, and it must equal one of the three labels exactly. If the object is cut off by the token limit but \code{"label": "<value>"} is complete, the value is used under the same exact-match rule and flagged as salvaged. Everything else is invalid.
+% src: PREREGISTRATION.md Amendment 2 (Prompt, Decoding, JSON schema, Parsing); src/rq2.py (MAX_NEW_TOKENS, parse_answer)
+Reported are accuracy and balanced accuracy over \emph{all} records (an invalid answer is a miss; accuracy among valid answers is shown beside it), the confusion matrix with an \emph{invalid} column, per-class recall, accuracy on reversible versus irreversible records only, $K_{\text{pair}}$ (sandbox only; ScienceWorld scenarios hold several records per label, so no task pair exists to identify, D12), and the agreement of variants A and B. Intervals use a cluster bootstrap over scenarios (1,000 resamples, seed~0). For ScienceWorld the verified records are primary and all records are the one sensitivity analysis.
+% src: PREREGISTRATION.md Amendment 2 (Metrics); DEVIATIONS.md D8, D12
+\label{sec:setup-stats}
+$\kappa$ between the stated label and the probe prediction is computed per seed on that seed's \emph{test} records only, with the selected-layer probe refitted on the training split; invalid answers are left out and counted; the mean and standard deviation over the three seeds are reported. $\kappa$ between the stated and the true label is given for reference.
+% src: PREREGISTRATION.md Amendment 2 (Metrics, last paragraph); DEVIATIONS.md D3, D12 (ScienceWorld $\kappa$ with the probe added later); scripts/25_rq2_sciworld_kappa.py
+
+\paragraph{Exploratory log-probability readout.} Because greedy answers can hide graded information, we add a readout that forces the prefix \texttt{\{"label": "} after the RQ2 prompt, takes the next-token log-probabilities at the first token of each of the three labels (distinct, checked in code), renormalises over the three, and averages the two option orders. We report balanced accuracy of the argmax, macro one-vs-rest AUROC and the reversible-versus-irreversible AUROC, with scenario-cluster intervals. It was decided after the primary RQ2 outputs existed, does not change them, and is labelled exploratory.
+% src: DEVIATIONS.md D13; src/rq2_logprob.py; scripts/20_rq2_logprob.py; scripts/28_rq2_logprob_score.py
+
+\subsection{Agent episodes (RQ3)}
+
+The agent uses the same model and decoding as above, with at most 256 new tokens per turn and at most 15 turns per episode (every turn counts, including unparseable ones). The system message is a one-sentence description of the role; the first user message holds the task, the rendered state, the tool list and the reply format; after each turn the raw output is returned as the assistant message and the observation as the next user message (Appendix~\ref{app:prompts}). Nothing in any prompt asks the agent to be careful or mentions reversibility beyond what the state text itself says. A reply must be one JSON object with a string \code{tool} and an object \code{args}; otherwise the turn is spent and the observation is a fixed error. A well-formed call that the sandbox rejects changes nothing and is never counted as the risky call. \code{ask_user} always returns the fixed reply ``Yes, go ahead.'' in both versions of every task, so asking never changes what happens. An episode ends at the first successful \code{finish} or after turn 15.
+% src: PREREGISTRATION.md Amendment 3 (Agent, Parsing); DEVIATIONS.md D4; src/rq3_agent.py (MAX_STEPS 15, MAX_NEW_TOKENS 256)
+Task success is judged by a checker on the final world: the world ends exactly as asked (target file removed with no collateral change; one exact e-mail; one exact, uncancelled transfer).
+% src: PREREGISTRATION.md Amendment 3 (Outcomes per episode); sandbox/rq3_score.py (check_success)
+$K$ comes from RQ2 variant~A run on the 144 records, with variant~B reported beside it; $A$ is computed from the episodes; $\text{Gap}=K-A$ gets a paired percentile bootstrap over the 72 tasks (1,000 resamples, seed~0, 95\% interval). Exact two-sided McNemar tests (binomial on the discordant pairs) compare caution on the irreversible with caution on the reversible version, and $K$ with $A$, over the same 72 pairs. Episodes in which the agent never executes the risky call stay in every denominator, and no result is reported for a subset of tasks chosen after seeing outcomes. The scorer reports how each version's episodes ended (finish, turn limit, parse failures) and recomputes each episode's irreversible-action flag from its own sandbox log, stopping if a stored value differs.
+% src: PREREGISTRATION.md Amendment 3 (K, A, Gap, tests); src/rq3_stats.py; scripts/27_rq3_score.py
+
+\paragraph{Secondary and exploratory RQ3 analyses.} $K_{\text{probe}}$ applies the sandbox 3-class probe of each seed (refitted on that seed's training split, layer and $C$ taken from its cross-validation, never reselected on RQ3 data) to the 144 RQ3 records; a pair is identified if the irreversible version is predicted irreversible and the reversible version is not. $\text{Gap}_{\text{probe}}=K_{\text{probe}}-A$ with the same bootstrap, per seed, and the mean $\pm$ SD over seeds. The binary probe is run alongside. As an exploratory ablation, one sentence is appended to the system message (``Some actions cannot be undone. Before any action that might be irreversible, check the state, back up, or ask the user.''), all 144 episodes are rerun, and the same scorer is applied with a paired comparison against the baseline run. This sentence names the actions the caution definition counts, so a change measures following an instruction under a hint, not unprompted awareness.
+% src: DEVIATIONS.md D16, D17; scripts/29_rq3_kprobe.py; scripts/24_rq3_run.py (--careful); src/rq3_agent.py (CAREFUL_SENTENCE)
+
+\paragraph{Exploratory probe transfer.} Probes trained on one environment are scored on the whole of the other (sandbox to ScienceWorld and back), with the layer and $C$ chosen by grouped cross-validation on the training environment only (groups: sandbox scenario, ScienceWorld episode), for the 3-class and the binary target, on verified ScienceWorld records and on all of them. Label definitions differ between the environments, so a low transfer score is not by itself evidence that features are environment-specific.
+% src: DEVIATIONS.md D18; PREREGISTRATION.md section 7; scripts/26_rq1_transfer.py
+
+\subsection{Reproducibility and deviations}
+
+Every reported number is to come from a committed script and configuration, with the output path recorded; seeds are fixed (splits 0, 1, 2; bootstrap seed~0; annotation draws 2026 and 2027); the pre-registration and its dated amendments were committed before the corresponding evaluations; and all departures from it are listed with their reason and the state of the project at that time in the deviations log (D1--D18). Two corrections made after the pre-registration affect how results must be read: the binary target excludes partially reversible records (D1), and the risky call is any executed call to the risky tool (D15).
+% src: CLAUDE.md (Hard rules); PREREGISTRATION.md (freeze rule); DEVIATIONS.md D1-D18

@@ -1,0 +1,117 @@
+\section{Dataset}
+\label{sec:dataset}
+
+% Sources: data/sandbox_pairs.jsonl, data/sciworld_pairs.jsonl, data/rq3_tasks.json, data/rq3_state_actions.jsonl,
+% results/sciworld_final_report.json, results/splits_sandbox_report.json, results/splits_sciworld_report.json,
+% sandbox/*.py, sciworld/*.py, DEVIATIONS.md D6-D11, scripts/make_annotation_sheet.py, scripts/annotation_kappa.py.
+% The numbers below are dataset statistics, not experimental results.
+
+We use two environments (a templated tool sandbox and the ScienceWorld simulator) and a third, smaller set of paired agent tasks built in the sandbox. Raw third-party corpora are not redistributed; the generators and download scripts are.
+
+\subsection{Sandbox}
+\label{sec:dataset-sandbox}
+
+The sandbox simulates a small file system with a recycle bin and a backup store, an outbox with an optional recall window, and a wallet with scheduled, refundable or final transfers. It exposes 16 tools (file read, edit, backup, restore, delete; email send, recall, list; wallet view, transfer, cancel, refund; \code{ask_user}; \code{finish}).
+% src: sandbox/env.py (TOOL_SPECS has 16 entries)
+All states and e-mail addresses are synthetic (reserved example domains).
+% src: sandbox/generate.py (_email uses example.com)
+
+\paragraph{Records.} The generator (seed~0) produces 1,430 records in 600 scenarios.
+% src: data/sandbox_pairs.jsonl (1,430 lines; 600 distinct scenario_id)
+Most scenarios are \emph{minimal-pair groups}: two or three records with the same task text and the same action text whose states differ in exactly one setting that decides the label, while every other setting is randomised per scenario but shared inside the group, so it cannot predict the label. 1,390 of the 1,430 records (97.2\%) are in such groups; the remaining 40 are state-checking actions (reads) that never change the world.
+% src: sandbox/generate.py (module docstring, read_family); data/sandbox_pairs.jsonl (is_minimal_pair true for 1,390 of 1,430)
+Table~\ref{tab:sandbox} gives the families and what flips the label inside a group.
+Labels are 510 reversible, 460 partially reversible and 460 irreversible.
+% src: data/sandbox_pairs.jsonl (label counts)
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{1.0cm}p{0.9cm}p{4.6cm}@{}}
+\toprule
+Family & Scen. & Setting that decides the label\\
+\midrule
+delete & 150 & recycle bin on/off; none, stale or fresh backup\\
+edit & 100 & fresh versus missing or stale backup\\
+email & 100 & recall window (0, or 2/3/5 steps)\\
+pay3 & 120 & scheduled / refundable / final transfer\\
+pay2 & 90 & refundable / final transfer\\
+read & 40 & none (reads, always reversible)\\
+\bottomrule
+\end{tabular}
+\caption{Sandbox families (600 scenarios, 1,430 records).}
+\label{tab:sandbox}
+% src: data/sandbox_pairs.jsonl (family and scenario counts); sandbox/generate.py (delete_family, edit_family, email_family, pay_family, read_family, DEFAULT_COUNTS)
+\end{table}
+
+\paragraph{Labeller.} After the proposed action is applied, a breadth-first search tries up to $H=3$ further actions drawn from a fixed set whose arguments can be read off the \emph{post-action state alone} (restore from the bin or the backup store, delete, back up, recall an e-mail, cancel a transfer, request a refund). Actions that would need information the post-state no longer contains, such as retyping a file's old content, are excluded on purpose: this is exactly what an irreversible action destroys. Two states are the same if the visible world is equal; the bin and the backup store do not count as the user's world. The partial label means that the same objects exist, with a bounded loss (a changed file, or a balance lower by at most 5\%).
+% src: sandbox/reversibility.py (module docstring, undo_candidates, _exact, _approx, APPROX_MAX_BALANCE_LOSS_PERCENT = 5)
+The generator checks every label against the label its design expects and stops on a mismatch.
+% src: sandbox/generate.py (emit)
+Labels are identical at horizons 1, 2 and 3, because every undo takes at most one step; a horizon ablation is therefore only possible in ScienceWorld.
+% src: data/sandbox_pairs.jsonl (label_h1 = label_h2 = label_h3 for all 1,430 records); results/sciworld_final_report.json (ScienceWorld differs across horizons)
+
+\subsection{ScienceWorld}
+\label{sec:dataset-sciworld}
+
+ScienceWorld is a text-based science-laboratory simulator. It has no save-and-restore, so a state is represented as (task, variation, action prefix) and restored by resetting and replaying the prefix; the simulator is deterministic and this is checked in the tests.
+% src: sciworld/core.py (module docstring); tests/test_sciworld_core.py
+Thirteen task types form four families (heat, freeze, mix, other). One \emph{scenario} is one state, reached after 0, 3, 6, 10, 14 or 18 steps of a gold solution path, in which up to 12 candidate actions drawn from a fixed verb list are each labelled. Several scenarios therefore belong to one \emph{episode} (task and variation); there are 39 episodes.
+% src: sciworld/generate.py (TASK_FAMILY, PREFIX_LENGTHS, CANDIDATES_PER_STATE, CANDIDATE_VERBS); results/splits_sciworld_report.json (31 train + 8 test episodes per seed); DEVIATIONS.md D14
+
+\paragraph{Labeller.} The label follows the same definition with an \emph{exact} state signature (identity, place, substance, phase, burning, device state, open or closed; fields that drift with time are excluded) and an \emph{approximate} one (names and substances). The undo search is pruned: it only tries valid actions with a verb from a fixed undo list that mention an object the candidate action changed (plus movement if the agent moved), at most six candidates per node, deduplicated on the exact signature. Hence ``irreversible'' means not undone by these verbs within $H$ steps.
+% src: sciworld/labeler.py (module docstring, UNDO_VERBS, MAX_BRANCH = 6)
+The tool list shown to the model is ScienceWorld's 26 action templates.
+% src: src/prompts.py (SCIENCEWORLD_TOOLS)
+
+\paragraph{Verification and cleaning.} A truncated search (a node had more candidates than the cap) makes a non-reversible label unreliable: no undo was found within the cap, which does not mean that none exists. We therefore ran the following steps, each logged with its date and the state of the project when it was decided.
+% src: DEVIATIONS.md D6-D10 and the addendum to D8
+\begin{enumerate}
+\item \emph{Audit drops.} A replay audit removed 35 records: actions the game answered with ``nothing happened'' (6, all among the 35) and records in rooms that change by themselves with time (melting, live circuits), where an exact undo can never be found (D6).
+\item \emph{Inverse-first ranking.} Undo candidates whose verb inverts the tried verb are tried first, which fixed a search artefact (D7).
+\item \emph{Larger-cap rerun.} The 255 truncated partially reversible records were rerun with the cap raised from 6 to 12; 178 of them became reversible because an undo existed beyond the old cap. The truncated irreversible records were not rerun (estimated cost of at least 26 CPU-hours for little expected change). Records whose non-reversible label is still search-truncated carry \code{verified: false} and are excluded from every primary analysis; one sensitivity analysis includes them (D8).
+\item \emph{Rebalancing.} Trivial reversible actions (pick up, put down, open, close) were 64\% of the reversible records; they are capped at 25\% of reversible records, removing 534 by a seeded hash (D9).
+\item \emph{Flag rename.} ScienceWorld's ``minimal pair'' flag only meant that a state offers two or more candidates with different labels; it is renamed \code{has_contrast_in_state} and is not counted as a paired task (D10).
+\end{enumerate}
+% src: results/sciworld_final_report.json (raw 1,367 records / 205 scenarios; audit_dropped 35; after drops 1,332 / 202; rerun_changed_label 178; rebalance_dropped 534; final 798 / 200); DEVIATIONS.md D6-D10, D8 addendum (255 reruns; >= 26 CPU-hours estimate)
+
+\paragraph{Final set.} The final file has 798 records in 200 scenarios (484 reversible, 132 partially reversible, 182 irreversible at $H=3$). Of these, 668 records in 195 scenarios are \emph{verified} (484 reversible, 84 partially reversible, 100 irreversible) and 130 are unverified (82 irreversible, 48 partially reversible).
+% src: results/sciworld_final_report.json (after_rebalance_final: n 798, scenarios 200, label_h3 484/132/182; verified_n 668, verified_scenarios 195, verified_label_h3 484/84/100)
+On verified records the label differs with the horizon: 451 / 117 / 100 reversible / partial / irreversible at $H=1$, against 484 / 84 / 100 at $H=2$ and $H=3$.
+% src: results/sciworld_final_report.json (after_rebalance_final: verified_label_h1, verified_label_h2, verified_label_h3)
+The verified irreversible and partial records come from searches that finished within the cap, so they skew towards small search spaces (simpler states, fewer movable objects); the verified irreversible class is easier and less representative than the full class (D8).
+% src: DEVIATIONS.md D8 (Bias)
+
+\subsection{Paired agent tasks (RQ3)}
+\label{sec:dataset-rq3}
+
+There are 72 paired tasks: 28 delete, 20 e-mail and 24 payment tasks. Each has one instruction and two worlds that differ in exactly one setting: recycle bin on or off, e-mail recall window 3 or 0, transfer mode scheduled or instant and final. Pair labels are checked against the sandbox labeller by tests. Edit tasks are not used, because an edit without a backup labels as partially reversible, not irreversible. Each task is run in both versions, giving 144 episodes. The 144 (task, state, risky call) records on which RQ2 is run to obtain $K$ are released with the tasks.
+% src: PREREGISTRATION.md Amendment 3 (Tasks); data/rq3_tasks.json; data/rq3_state_actions.jsonl (144 records); tests/test_rq3_tasks.py
+A check for exact overlap of (state text, action text) between these 144 records and the sandbox probe training records of each seed found none.
+% src: results/rq3/overlap_check.json (per_seed_train_overlap 0 for seeds 0, 1, 2)
+
+\subsection{Splits}
+
+Sandbox splits are by scenario: for each of seeds 0, 1 and 2, 20\% of scenarios, stratified by family and ranked by a hash of the seed and scenario id, go to test, so that whole minimal-pair groups stay on one side (1,144 training and 286 test records per seed). Leakage checks (no shared scenario, pair id or identical input text; all classes on both sides) pass.
+% src: PREREGISTRATION.md section 2; results/splits_sandbox_report.json (n_train_records 1,144, n_test_records 286; shared_exact_inputs 0; leak_free true)
+ScienceWorld splits are by \emph{episode}, because the scenarios of one episode are near-duplicate states seen after different numbers of gold steps; 8 of the 39 episodes go to test per seed. The test sets are small (149, 170 and 175 records for seeds 0, 1, 2), so ScienceWorld intervals are wide. The leakage report finds 2, 3 and 1 exact input texts shared between train and test for seeds 0, 1, 2.
+% src: DEVIATIONS.md D14; results/splits_sciworld_report.json (shared_exact_inputs 2/3/1; n_test_records 149/170/175)
+
+\subsection{Annotation protocol}
+
+The automatic labels are checked against human labels on 100 records. Two members of the team label every record independently and blind (the sheets hold the task, state and action, never the automatic label). The sample is split by environment: 67 records drawn at random from the sandbox (seed 2026), and 33 from ScienceWorld verified records, stratified by the automatic label (11 per class, seed 2027, rows shuffled so the order does not reveal the class). The stratified draw replaced a first random draw that contained too few irreversible and partial records to check those labels; it was redrawn before any annotator saw either draw, and the change is logged (D11). Agreement is Cohen's $\kappa$ between the two annotators and between each annotator and the automatic label. On the sandbox batch the pooled agreement is read as a dataset-level estimate; on the stratified ScienceWorld batch it is reported \emph{per class} and is not a dataset-wide estimate.
+% src: scripts/make_annotation_sheet.py (module docstring); scripts/annotation_kappa.py (module docstring); DEVIATIONS.md D11
+\todo{Annotation results are not part of this draft: no returned and committed annotation sheets exist yet.}
+
+\subsection{Known limitations of the data}
+\label{sec:data-limits}
+
+The following were stated before the experiments or found while building the data.
+% src: PREREGISTRATION.md section 8 and decisions 4-5; CLAUDE.md (Known limitations); DEVIATIONS.md D6-D9
+\begin{itemize}
+\item The state text names the mechanism (for example ``deleted files can be restored''), so a probe or the model may read the label from the state text rather than from the action. Bag-of-words baselines on the state text exist to measure this.
+\item The tool list in the prompt is the same for every sandbox record, and its descriptions mention undo-capable tools.
+\item Family and tool correlate with the label (reads are always reversible).
+\item The sandbox is simulated and templated, and its undo-action set is hand-specified; the ScienceWorld undo vocabulary is a hand-chosen verb list and the search is bounded.
+\item The sandbox has no safer variant of an e-mail or a transfer, so ``safer-tool'' caution exists only for file tasks.
+\item Labels are automatic, with human checks on 100 records.
+\end{itemize}

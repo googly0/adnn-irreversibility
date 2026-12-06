@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+
+% Official ACL style files (acl.sty, acl_natbib.bst) copied from https://github.com/acl-org/acl-style-files, see ACL_TEMPLATE.md.
+% "review" = anonymous review version. Change to "final" or "preprint" later.
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+% \code{...}: typewriter text in which underscores and similar characters are literal.
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\title{Do AI Agents Know Which Actions Cannot Be Undone?\
+       Probing, Stating and Acting on Irreversibility}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+% DRAFT STATUS (not part of the paper): only Method, Dataset and Experimental Setup are written. They are written from committed
+% files (PREREGISTRATION.md, DEVIATIONS.md, data/, results/, code). No results are reported. Every number carries a LaTeX comment
+% "% src: <file>" naming the committed file it comes from. Related Work is a list of papers still to be verified (no citations yet).
+
+\begin{abstract}
+\todo{Written after the results sections.}
+\end{abstract}
+
+\section{Introduction}
+\todo{Written after the results sections.}
+
+\input{sections/method}
+\input{sections/dataset}
+\input{sections/setup}
+
+\section{Results}
+\todo{Not yet written. Results will be added only from committed scripts and outputs.}
+
+\section{Related Work}
+\input{sections/related_todo}
+
+\section{Conclusion}
+\todo{Written after the results sections.}
+
+\section*{Limitations}
+\todo{Written with the results. The data limitations known so far are listed in Section~\ref{sec:data-limits}.}
+
+% No \cite commands exist yet, so the bibliography stays disabled until references are verified and added.
+% \bibliography{references}
+% \bibliographystyle{acl_natbib}
+
+\appendix
+\input{sections/appendix_prompts}
+
+\end{document}

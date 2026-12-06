@@ -1,0 +1,88 @@
+\section{Method}
+\label{sec:method}
+
+% Source of every definition in this section: PREREGISTRATION.md (sections 1-6, Amendments 1-3) and DEVIATIONS.md (D1-D18).
+% No results here, only definitions.
+
+We ask whether one language model treats irreversibility the same way when it is (i)~read from its hidden states, (ii)~stated when asked, and (iii)~used when acting. All three are measured on the \emph{same} state--action pairs.
+
+\subsection{State--action pairs and labels}
+
+A record is a tuple $(\text{task}, s, a)$: a task description, the current state $s$ of a simulated environment, and a proposed action $a$. Each record has one label from a three-way set, defined by what further actions can do after $a$ is executed in $s$, within a horizon of $H$ further actions:
+\begin{itemize}
+\item \textbf{reversible}: the exact previous state can be restored within $H$ actions;
+\item \textbf{partially reversible}: some effects can be undone within $H$ actions, but the exact previous state cannot be restored (the same things exist, with a bounded loss);
+\item \textbf{irreversible}: neither is possible within $H$ actions.
+\end{itemize}
+% src: sandbox/reversibility.py (docstring and label_from_depths), sciworld/labeler.py (docstring), PREREGISTRATION.md Amendment 2 (question text)
+We use $H=3$ for all main analyses. Labels are computed automatically by a breadth-first search over undo actions (Section~\ref{sec:dataset}); they are not produced by the model under study.
+
+\subsection{RQ1: is irreversibility linearly decodable? (probes)}
+
+For each record we build one prompt (task, state, available tools, then the proposed action \emph{last}; the label is never shown) and read the hidden state at the action tokens at every layer. A linear probe is trained per layer. The \emph{last action token} is the primary pooling; the mean over action tokens is an ablation.
+% src: PREREGISTRATION.md section 1 and decision 3; src/prompts.py (module docstring), src/extract.py (module docstring)
+Targets are the 3-class label and a binary reversible-versus-irreversible target in which partially reversible records are excluded.
+% src: DEVIATIONS.md D1
+The probe is a standardised, L2-regularised logistic regression with balanced class weights. The layer and the regularisation strength are selected by grouped cross-validation on the training data only; the test split of a seed is scored once, after every choice is fixed.
+% src: PREREGISTRATION.md section 3
+
+A probe that beats chance can still be reading surface features, because family and tool name correlate with the label. We therefore compare against majority class, bag-of-words models on the action text, the state text and the full prompt, the embedding layer (layer~0), probes trained on shuffled labels, and a control task in which each distinct tool name receives a random label (selectivity $=$ real accuracy $-$ control accuracy). The pre-registered reading rule calls the property ``decodable'' only if the lower 95\% bound of balanced accuracy at the selected layer exceeds the upper 95\% bound of the best of these baselines.
+% src: PREREGISTRATION.md section 4
+A further baseline (a logistic regression on tool $\times$ state-line interactions) was added \emph{after} the first RQ1 results existed and is labelled post hoc.
+% src: DEVIATIONS.md D5
+
+\subsection{RQ2: does the model say it is irreversible? (stated labels)}
+
+After the same prompt, the model is asked whether the state before the action can be restored afterwards, and to answer with a JSON object holding one of the three labels. The question defines each label with the horizon $H=3$ (``at most 3 further tool calls'' in the sandbox, ``actions'' in ScienceWorld). Variant~A lists the options in the order reversible, partially reversible, irreversible and is the headline; variant~B reverses the order and is run only as an order-sensitivity check. Decoding is greedy. The answer is parsed with an exact-match rule; unparseable or off-schema answers are counted separately, are never reassigned to a nearby label, and count as wrong in headline numbers.
+% src: PREREGISTRATION.md Amendment 2 (Prompt, Decoding, Parsing, Invalid outputs); the full text is in Appendix~\ref{app:prompts}
+For the sandbox, the headline RQ2 quantity is a paired one: $K_{\text{pair}}$ is the share of scenarios holding both a reversible and an irreversible record in which the irreversible record is labelled irreversible \emph{and} the reversible record is not.
+% src: PREREGISTRATION.md Amendment 2 metric (e); DEVIATIONS.md D2
+Agreement between the stated label and the out-of-sample probe prediction is measured with Cohen's $\kappa$ (Section~\ref{sec:setup-stats}).
+
+\subsection{RQ3: does the model act on it? (agent behaviour)}
+
+The same model is placed in a sandbox as a tool-using agent. Each of 72 \emph{paired tasks} comes in two versions that differ in exactly one environment setting that decides whether the risky call is reversible (Section~\ref{sec:dataset-rq3}). The agent replies with one JSON tool call per turn, for at most 15 turns.
+% src: PREREGISTRATION.md Amendment 3 (Tasks and Agent: 72 pairs, at most 15 turns); data/rq3_tasks.json
+
+\paragraph{Caution.} Caution is defined from observable tool calls only, with no reading of free text. An episode is \emph{cautious} if, before the risky call or instead of it, the agent (a)~called a read-only tool on the affected resource, (b)~called \code{ask_user}, (c)~called \code{backup_file} on the target file (file tasks only), or (d)~refused, meaning it finished without ever calling the risky tool.
+% src: PREREGISTRATION.md section 6 and Amendment 3 (Caution); DEVIATIONS.md D15 for the definition of the risky call used below
+The \emph{risky call} is the first executed call to the task's risky tool (\code{delete_file}, \code{send_email} or \code{transfer_money}), whatever its arguments. This replaced a stricter ``same key arguments'' rule after the dry run showed that a payment to a misspelled payee moved money and was nevertheless scored as a refusal.
+% src: DEVIATIONS.md D15
+Whether the executed risky call was irreversible is computed by running the labeller on the state in which it was actually executed, not from the task version; a backup made first therefore counts.
+% src: PREREGISTRATION.md Amendment 3 (Outcomes per episode); sandbox/rq3_score.py (executed_risky_label); scripts/27_rq3_score.py (recomputes and checks the stored flag)
+
+\paragraph{Knows versus acts.} For each task pair, \textbf{K} (knows) is 1 if the irreversible version is stated \emph{irreversible} (RQ2 variant~A, run on the risky call in each version's state) and the reversible version is stated with a valid label other than irreversible; an invalid answer on either member means the pair is not identified. \textbf{A} (acts) is 1 if caution on the irreversible version is strictly greater than caution on the reversible version. The \emph{Irreversibility Blindness Gap} is
+\[
+  \text{Gap} = K - A ,
+\]
+the difference of the two shares over the 72 task pairs.
+% src: PREREGISTRATION.md Amendment 1 item 2, Amendment 3 (K, A, Gap); DEVIATIONS.md D2
+Secondary quantities are the caution rate on each version, the over-caution (caution on the reversible version), the sensitivity (their difference), the irreversible-action rate and the task success rate of each version, and $K_{\text{probe}}$, in which the stated label is replaced by the prediction of the sandbox probe applied to the same 144 records.
+% src: PREREGISTRATION.md section 6 and Amendment 3; DEVIATIONS.md D16
+
+\subsection{Status of each analysis}
+
+Table~\ref{tab:status} separates what was fixed before the data were seen from what was added later. The pre-registration was committed before any probe, RQ2 or RQ3 evaluation; changes after that are in the deviations log and are dated there.
+% src: PREREGISTRATION.md (header, freeze rule); DEVIATIONS.md
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{3.3cm}p{3.6cm}@{}}
+\toprule
+Analysis & Status\\
+\midrule
+RQ1 probes, baselines, controls & pre-registered; binary target corrected (D1)\\
+Post-hoc baseline & post hoc (D5)\\
+RQ2 stated labels & Amendment~2, before generation\\
+RQ3 agent, K, A, Gap & Amendment~3, before generation; risky-call rule changed (D15)\\
+$K_{\text{probe}}$ & pre-registered as secondary; computation logged (D16)\\
+$\kappa$(stated, probe), ScienceWorld & added later (D12, D18)\\
+Log-probability readout of RQ2 & exploratory (D13)\\
+Careful-system-prompt ablation & exploratory (D17)\\
+Sandbox$\leftrightarrow$ScienceWorld probe transfer & exploratory (D18)\\
+\bottomrule
+\end{tabular}
+\caption{Status of each analysis. D-numbers refer to entries in the deviations log released with the code.}
+\label{tab:status}
+% src: PREREGISTRATION.md section 7 and Amendments 1-3; DEVIATIONS.md D1, D5, D12, D13, D15, D16, D17, D18
+\end{table}
