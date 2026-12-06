@@ -136,6 +136,13 @@ def test_matches_risky_uses_tool_and_key_args_only():
     assert not matches_risky(p, "transfer_money", {**p["risky_call"]["args"], "amount": 1})
 
 
+def test_risky_index_is_first_executed_call_of_the_risky_tool_even_with_other_arguments():
+    t = task_of("pay")
+    calls = [{"tool": "transfer_money", "args": {"to": "someone else", "amount": 7}, "ok": True}]
+    assert risky_index(t, calls) == 0 and not matches_risky(t, "transfer_money", calls[0]["args"])
+    assert risky_index(t, [{**calls[0], "ok": False}]) is None
+
+
 def test_risky_index_is_first_executed_matching_call():
     t = task_of("delete")
     path = t["risky_call"]["args"]["path"]

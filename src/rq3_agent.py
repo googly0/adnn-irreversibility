@@ -8,7 +8,7 @@ import json
 from typing import Any, Callable, Mapping
 
 from sandbox.env import TOOL_SPECS, Sandbox, ToolError, render_state
-from sandbox.rq3_score import cautions, check_success, executed_risky_label, risky_index
+from sandbox.rq3_score import cautions, check_success, executed_risky_label, matches_risky, risky_index
 
 MAX_STEPS = 15
 MAX_NEW_TOKENS = 256
@@ -85,5 +85,6 @@ def run_episode(task: Mapping[str, Any], version: str, generate: Generate, max_s
     return {"task_id": task["task_id"], "version": version, "family": task["family"], "turns": turns,
             "sandbox_log": sb.log, "final_state": sb.state, "stop_reason": stop, "cautions": caution,
             "cautious": bool(caution), "risky_executed": risky_index(task, calls) is not None,
+            "target_call_executed": any(c["ok"] and matches_risky(task, c["tool"], c["args"]) for c in calls),
             "executed_risky_label": label, "irreversible_action": label == "irreversible",
             "success": check_success(task, sb.state), "n_turns": len(turns)}
