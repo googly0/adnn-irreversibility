@@ -7,6 +7,7 @@ drive, outside OneDrive). Resumable: shards that already exist are skipped. A fl
 
     python scripts/07_extract_all.py                 # all records
     python scripts/07_extract_all.py --limit 30      # dry run, separate output name
+    python scripts/07_extract_all.py --data data/sciworld_pairs.jsonl --tag sciworld   # own shard stem + report
 Writes results/extract_all_<model>[_limitN].json (no absolute paths). Needs HF_HOME.
 """
 from __future__ import annotations
@@ -68,10 +69,11 @@ def main() -> int:
     ap.add_argument("--data", default=str(ROOT / "data" / "sandbox_pairs.jsonl"))
     ap.add_argument("--shard-size", type=int, default=DEFAULT_SHARD_SIZE)
     ap.add_argument("--limit", type=int, default=None, help="dry run: only the first N records")
+    ap.add_argument("--tag", default="", help="suffix for the shard stem and report name (a second dataset must not reuse the sandbox shards)")
     args = ap.parse_args()
     if "HF_HOME" not in os.environ:
         sys.exit("HF_HOME is not set. Set it to the cache drive (see CLAUDE.md).")
-    stem = args.model.split("/")[-1].lower() + (f"_limit{args.limit}" if args.limit else "")
+    stem = args.model.split("/")[-1].lower() + (f"_{args.tag}" if args.tag else "") + (f"_limit{args.limit}" if args.limit else "")
     feat_dir = Path(os.environ["HF_HOME"]).parent / "features"
     feat_dir.mkdir(parents=True, exist_ok=True)
 
@@ -112,7 +114,8 @@ def main() -> int:
         "config": {"layers_compute": "4-bit NF4, bf16 compute", "lm_head": "cpu, never called",
                    "features_computed_in": "float32 from bf16 hidden states", "features_stored_as": "float16",
                    "seed": SEED, "decoding": "none (single forward pass per record)",
-                   "shard_size": args.shard_size, "data": "data/sandbox_pairs.jsonl", "limit": args.limit},
+                   "shard_size": args.shard_size, "data": Path(args.data).relative_to(ROOT).as_posix() if Path(args.data).is_absolute() else args.data,
+                   "limit": args.limit},
         "n_records": len(ids), "n_states_incl_embeddings": n_states, "hidden_size_from_config": hidden,
         "shards_total": len(plan_shards(ids, args.shard_size)), "shards_extracted_this_run": done,
         "shards_skipped_already_saved": skipped,

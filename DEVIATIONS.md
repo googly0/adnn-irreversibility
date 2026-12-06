@@ -91,3 +91,15 @@ Each entry: what changed, why, when, and what already existed at that time.
 - Rebalance (D9) removed 534 trivial reversible records: pick up / put down / open / close are now 121 of 484 reversible (25.0%).
 - Consequence for the primary analyses: the verified irreversible class is 100 records (82 more are unverified) and verified partial is 84.
 
+
+## D11 - Annotation: sandbox batch random, ScienceWorld batch stratified (2026-12-06)
+- **Sandbox batch (67 rows, seed 2026):** a simple random sample of `data/sandbox_pairs.jsonl`. Unchanged. Agreement on it estimates
+  label quality over the sandbox set.
+- **ScienceWorld batch (33 rows):** first drawn as a simple random sample of the verified records (seed 2026): it gave 28 reversible /
+  3 irreversible / 2 partial, too few irreversible and partial rows to check those labels. The sheets had not been sent to anyone.
+  They were deleted and redrawn STRATIFIED by automatic label: 11 reversible + 11 partially_reversible + 11 irreversible, from verified
+  records only (D8), seed 2027, rows shuffled so order does not reveal the class (`make_annotation_sheet.py --per-class 11`).
+  The decision was made after seeing the class mix of the first draw and before any annotator saw either draw.
+- **Reporting rule:** agreement on the ScienceWorld batch is reported PER CLASS (annotator vs automatic label, annotators vs each other)
+  and is NOT a dataset-wide estimate: the batch over-represents irreversible and partial records relative to the dataset
+  (484 R / 84 P / 100 I verified). The sandbox batch is the only one whose pooled agreement is read as a dataset-level estimate.
