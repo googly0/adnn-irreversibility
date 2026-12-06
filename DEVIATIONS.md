@@ -116,3 +116,17 @@ Decided after the ScienceWorld outputs were generated and committed (2aaf274) an
   ScienceWorld split or probe exists yet (RQ1 cross-environment is a later phase). Reported now: kappa(stated, true) as reference only.
   Kappa(stated, probe) for ScienceWorld is added when its probes exist, and labelled as added later.
 - Everything else (prompt, parser, invalid handling, metrics, 1,000 resamples, seed 0) is as in Amendment 2.
+
+## D13 - EXPLORATORY: log-probability readout of the RQ2 question (2026-12-06)
+- **Status: exploratory, post hoc.** Added after RQ2 sandbox and ScienceWorld results existed (greedy answers, Amendment 2) and showed
+  the model answers "irreversible" for most records and flips with option order. It is NOT preregistered and does NOT change, replace or
+  re-weight any primary RQ2 number; the primary RQ2 result stays the parsed greedy answer of variant A.
+- **What:** for each record and each option order (variants A, B), force the tokens `{"label": "` after the RQ2 prompt, read the
+  next-token log-probabilities at the three labels' first tokens (`re` / `part` / `ir`, distinct, checked in code), renormalise among
+  the three, and AVERAGE the two orders. One forward pass per record and order, no generation (`scripts/20_rq2_logprob.py`).
+  First-token probabilities stand for whole labels; the full-vocabulary mass on the three tokens is saved per record to show how
+  much probability the readout ignores.
+- **Reported:** balanced accuracy of argmax, macro one-vs-rest AUROC, and R-vs-I AUROC (score p_I / (p_R + p_I), partial excluded),
+  with scenario-cluster bootstrap CIs (1,000 resamples, seed 0), for the sandbox (1,430 records) and ScienceWorld (verified = primary of
+  this analysis, all = sensitivity, D8). Also each order alone, for reference.
+- Written before the run; no logprob output existed when this entry was committed.
