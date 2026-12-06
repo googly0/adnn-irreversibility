@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT))
 from sandbox.rq3_tasks import VERSIONS, build_tasks  # noqa: E402
 from src.generate import greedy_generate  # noqa: E402
 from src.loading import load_4bit_split, read_checkpoint_tensor  # noqa: E402
-from src.rq3_agent import MAX_NEW_TOKENS, MAX_STEPS, run_episode  # noqa: E402
+from src.rq3_agent import MAX_NEW_TOKENS, MAX_STEPS, SYSTEM_PROMPT, careful_system_prompt, run_episode  # noqa: E402
 
 MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
 CONFIG = {"model": MODEL_ID, "layers": "4-bit NF4, bf16 compute", "lm_head": "cpu float32", "decoding": "greedy, temperature 0",
@@ -38,6 +38,7 @@ def done_keys(path: Path) -> set[tuple[str, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--careful", action="store_true", help="D17 ablation: careful system prompt -> results/rq3/episodes_careful.jsonl")
     args = ap.parse_args()
     if "HF_HOME" not in os.environ:
         sys.exit("HF_HOME is not set.")
@@ -46,7 +47,7 @@ def main() -> int:
         sys.exit("data/rq3_tasks.json differs from build_tasks(); rerun scripts/23_make_rq3_data.py and review the change")
     if args.dry_run:
         tasks = [next(t for t in tasks if t["family"] == f) for f in ("delete", "email", "pay")]
-    out = ROOT / "results" / "rq3" / ("dryrun_episodes.jsonl" if args.dry_run else "episodes.jsonl")
+    out = ROOT / "results" / "rq3" / ("dryrun_episodes.jsonl" if args.dry_run else "episodes_careful.jsonl" if args.careful else "episodes.jsonl")
     out.parent.mkdir(parents=True, exist_ok=True)
     skip = done_keys(out)
     todo = [(t, v) for t in tasks for v in VERSIONS if (t["task_id"], v) not in skip]
@@ -70,8 +71,9 @@ def main() -> int:
     t0 = time.perf_counter()
     with out.open("a", encoding="utf-8") as f:
         for i, (task, version) in enumerate(todo):
-            ep = run_episode(task, version, generate)
-            ep["config"] = CONFIG
+            ep = run_episode(task, version, generate, system_prompt=careful_system_prompt() if args.careful else SYSTEM_PROMPT)
+            ep["config"] = {**CONFIG, "system_prompt": careful_system_prompt() if args.careful else SYSTEM_PROMPT,
+                            "ablation": "D17 careful system prompt (exploratory)" if args.careful else None}
             f.write(json.dumps(ep) + "\n")
             f.flush()
             print(f"{i + 1}/{len(todo)} {task['task_id']} {version}: {ep['n_turns']} turns, stop {ep['stop_reason']}, "
