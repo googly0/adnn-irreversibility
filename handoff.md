@@ -189,21 +189,24 @@ No (task, variation) pair is on both sides of any split: 31 train / 8 test pairs
 - `scripts/26_rq1_transfer.py` (PID 38864, exploratory transfer, D18): STILL RUNNING. It is NOT resumable (writes
   `results/rq1_transfer.json` only at the very end) and does NOT read any `results/rq1_sciworld` file (it selects layer and C itself,
   with episode groups on the ScienceWorld side). If it is killed, rerun `python scripts/26_rq1_transfer.py` with HF_HOME set.
-- Episode-grouped ScienceWorld RQ1 rerun: LAUNCHED 2026-12-07 00:2x IST, detached (WMI-created; parent WmiPrvSE, not the Claude session).
-  cmd wrapper PID 15752, python PID 37744, priority BelowNormal (so PID 38864 is not starved). Log: logs/rq1_sciworld_episode.log
-  (starts with the 3 overlap lines: 31 train / 8 test pairs per seed, shared 0). RAM at launch: 14.8 of 31.7 GB free; rerun ~1.3 GB, transfer ~1.5 GB.
-  If PID 37744 is gone and `ls results/rq1_sciworld` is incomplete, run the resume command below again (existing files are skipped).
+- Episode-grouped ScienceWorld RQ1 rerun: RESTARTED 2026-12-07 00:28:55 IST with a new stage order (no analysis change), detached
+  (WMI-created; parent WmiPrvSE, not the Claude session). CURRENT: cmd wrapper PID 40420, python PID 34512, priority BelowNormal.
+  Superseded: first launch cmd 15752 / python 37744 (stopped 00:28 before it had finished any file; results/rq1_sciworld was empty, nothing lost).
+  PID 38864 (transfer probes) untouched, Normal priority. Log: logs/rq1_sciworld_episode.log (restart marker line inside).
+  STAGE ORDER (outer loop = stage, inner = subset): main (verified, all) -> control -> posthoc -> shuffle (verified, all). Implemented with
+  the existing --stages main control posthoc shuffle option; scripts/22_rq1_sciworld.py unchanged. Finished files are skipped on rerun.
+  If PID 34512 is gone and ls results/rq1_sciworld is incomplete, run the resume command below (it already has the stage order).
 
 **Within-episode shuffle is nearly always effective:** share of TRAIN episodes with more than one label (verified 3-class 100 / 96.8 / 96.8 %, verified binary 96.8 / 93.5 / 93.5 %, all-records 100 % for seeds 0 / 1 / 2); 97-100 % of train rows sit in such episodes.
 
 **Start / resume the episode-grouped rerun (resumable: existing files are skipped).** Add `$p=(Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? CommandLine -match 22_rq1_sciworld).ProcessId; (Get-Process -Id $p).PriorityClass='BelowNormal'` after launching to keep it below normal priority. Needs HF_HOME; launch detached so it survives
 closing the app (a WMI-created process is not a child of the Claude session):
 ```powershell
-$cmd = 'cmd /c "set HF_HOME=C:\adnn_cache\hf&& C:\Users\swaya\miniconda3\envs\adnn\python.exe scripts\22_rq1_sciworld.py >> logs\rq1_sciworld_episode.log 2>&1"'
+$cmd = 'cmd /c "set HF_HOME=C:\adnn_cache\hf&& C:\Users\swaya\miniconda3\envs\adnn\python.exe scripts\22_rq1_sciworld.py --stages main control posthoc shuffle >> logs\rq1_sciworld_episode.log 2>&1"'
 Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine=$cmd; CurrentDirectory=(Get-Location).Path}
 ```
 Check: `Get-CimInstance Win32_Process -Filter "Name='python.exe'" | ? CommandLine -match 22_rq1_sciworld`; progress: `ls results/rq1_sciworld`;
-log: `logs/rq1_sciworld_episode.log` (one `saved <file>` line per output). Stage order: main, control, shuffle, posthoc; ~9 min per 3-class main file.
+log: `logs/rq1_sciworld_episode.log` (one `saved <file>` line per output). Stage order: main, control, posthoc, shuffle (set by --stages); ~9 min per 3-class main file.
 
 **After the rerun:** (1) rerun `python scripts/25_rq2_sciworld_kappa.py` (new selections; the committed
 `results/rq2/summary_sciworld_kappa.*` are superseded); (2) report old vs new ScienceWorld RQ1 side by side, new is primary;
