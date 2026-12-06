@@ -130,3 +130,16 @@ Decided after the ScienceWorld outputs were generated and committed (2aaf274) an
   with scenario-cluster bootstrap CIs (1,000 resamples, seed 0), for the sandbox (1,430 records) and ScienceWorld (verified = primary of
   this analysis, all = sensitivity, D8). Also each order alone, for reference.
 - Written before the run; no logprob output existed when this entry was committed.
+
+## D14 - ScienceWorld splits are by EPISODE, not by scenario_id alone (2026-12-06)
+- A ScienceWorld scenario_id is `task + variation + prefix length` (e.g. sw-heat-boil-v0-p0, -p3, -p6): the SAME episode seen after
+  0, 3, 6 ... gold steps. Splitting by scenario_id would put near-duplicate states of one episode on both sides. The split unit is
+  therefore the episode (task + variation, 39 of them, 200 scenarios), stratified by family, 20% to test (8 episodes), seeds 0-2.
+  Every scenario still stays on one side, so the CLAUDE.md rule "split by scenario_id" holds; the unit is stricter.
+- Sandbox splits are unchanged. No labels and no model were used to build the split (`scripts/21_sciworld_splits.py`,
+  `data/splits_sciworld.json`, `results/splits_sciworld_report.json`); all three classes are present in train and test (verified
+  records) for every seed. Cost: the test set is small (8 episodes; 10-28 verified partial and 16-18 verified irreversible records per
+  seed), so ScienceWorld CIs are wide.
+- Verified and unverified records are split together; primary analyses filter to verified rows, the sensitivity analysis keeps all (D8).
+- RQ1 probes on ScienceWorld use the same protocol as the sandbox (layer and C by grouped CV on train only, last action token,
+  3-class and binary targets, controls, shuffles, post-hoc baseline); cross-environment transfer is exploratory (section 7).

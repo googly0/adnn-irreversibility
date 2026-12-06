@@ -1,0 +1,151 @@
+{
+  "unit": "episode (task + variation)",
+  "test_fraction": 0.2,
+  "stratified_by": "family",
+  "seeds": {
+    "0": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 2,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 649,
+        "n_test_records": 149,
+        "test_scenario_fraction": 0.195
+      },
+      "shared_episodes": 0,
+      "verified_classes_missing": [],
+      "ok": true,
+      "train": {
+        "episodes": 31,
+        "scenarios": 161,
+        "records": 649,
+        "verified_records": 548,
+        "verified_labels": {
+          "reversible": 398,
+          "partially_reversible": 66,
+          "irreversible": 84
+        },
+        "all_labels": {
+          "reversible": 398,
+          "partially_reversible": 106,
+          "irreversible": 145
+        }
+      },
+      "test": {
+        "episodes": 8,
+        "scenarios": 39,
+        "records": 149,
+        "verified_records": 120,
+        "verified_labels": {
+          "reversible": 86,
+          "partially_reversible": 18,
+          "irreversible": 16
+        },
+        "all_labels": {
+          "reversible": 86,
+          "partially_reversible": 26,
+          "irreversible": 37
+        }
+      }
+    },
+    "1": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 3,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 628,
+        "n_test_records": 170,
+        "test_scenario_fraction": 0.2
+      },
+      "shared_episodes": 0,
+      "verified_classes_missing": [],
+      "ok": true,
+      "train": {
+        "episodes": 31,
+        "scenarios": 160,
+        "records": 628,
+        "verified_records": 525,
+        "verified_labels": {
+          "reversible": 387,
+          "partially_reversible": 56,
+          "irreversible": 82
+        },
+        "all_labels": {
+          "reversible": 387,
+          "partially_reversible": 95,
+          "irreversible": 146
+        }
+      },
+      "test": {
+        "episodes": 8,
+        "scenarios": 40,
+        "records": 170,
+        "verified_records": 143,
+        "verified_labels": {
+          "reversible": 97,
+          "partially_reversible": 28,
+          "irreversible": 18
+        },
+        "all_labels": {
+          "reversible": 97,
+          "partially_reversible": 37,
+          "irreversible": 36
+        }
+      }
+    },
+    "2": {
+      "leakage": {
+        "shared_scenarios": 0,
+        "shared_pair_ids": 0,
+        "shared_exact_inputs": 1,
+        "unassigned_scenarios": 0,
+        "classes_missing_from_train": [],
+        "classes_missing_from_test": [],
+        "n_train_records": 623,
+        "n_test_records": 175,
+        "test_scenario_fraction": 0.22
+      },
+      "shared_episodes": 0,
+      "verified_classes_missing": [],
+      "ok": true,
+      "train": {
+        "episodes": 31,
+        "scenarios": 156,
+        "records": 623,
+        "verified_records": 527,
+        "verified_labels": {
+          "reversible": 371,
+          "partially_reversible": 74,
+          "irreversible": 82
+        },
+        "all_labels": {
+          "reversible": 371,
+          "partially_reversible": 109,
+          "irreversible": 143
+        }
+      },
+      "test": {
+        "episodes": 8,
+        "scenarios": 44,
+        "records": 175,
+        "verified_records": 141,
+        "verified_labels": {
+          "reversible": 113,
+          "partially_reversible": 10,
+          "irreversible": 18
+        },
+        "all_labels": {
+          "reversible": 113,
+          "partially_reversible": 23,
+          "irreversible": 39
+        }
+      }
+    }
+  }
+}
