@@ -96,3 +96,57 @@ def test_background_drift_alone_is_not_charged_to_the_action(env):
     idle = env.getObjectTree()
     assert changed_outside_room(t0, idle)                 # time alone changes the world outside the room...
     assert not changed_outside_room(t0, idle, idle)       # ...and that is subtracted when an idle baseline is given
+
+
+def test_direct_inverse_is_ranked_before_other_primary_actions():
+    from sciworld.labeler import _ranked, inverse_verbs
+    acts = [f"move stopwatch to room{i}" for i in range(10)] + ["pick up stopwatch", "deactivate stopwatch"]
+    plain = _ranked(acts, {"stopwatch"})
+    assert plain.index("deactivate stopwatch") > 6          # old behaviour: pushed past a cap of 6
+    first = _ranked(acts, {"stopwatch"}, inverse_verbs("activate stopwatch"))
+    assert first[0] == "deactivate stopwatch"
+    assert inverse_verbs("open door to kitchen") == ("close",) and inverse_verbs("eat chocolate") == ()
+
+
+def test_activating_a_stopwatch_is_reversible_and_its_reading_is_not_in_the_signature(env):
+    from sciworld.core import exact_state
+    restore(env, "boil", 0, [])
+    acts = valid_actions(env)
+    if "activate stopwatch" not in acts:
+        pytest.skip("no stopwatch in the first room of this task")
+    s0 = exact_state(env)
+    env.step("activate stopwatch")
+    env.step("wait1")
+    env.step("deactivate stopwatch")
+    assert exact_state(env) == s0                            # elapsed time shown by the stopwatch does not matter
+    out = analyse(env, "boil", 0, [], "activate stopwatch", prefer_inverse=True)
+    assert out.exact_depth == 1 and out.label(1) == "reversible"
+
+
+def test_refusal_replies_are_recognised_and_normal_replies_are_not():
+    from sciworld.core import is_refusal
+    for t in ("That container is empty, so there are no items to mix.", "The cupboard does not contain any liquids to dunk into.",
+              "Mixing the contents of the workshop does not appear to produce anything new.", "There is only one thing (orange)",
+              "No known action matches that input."):
+        assert is_refusal(t), t
+    for t in ("You move the large cupboard to the inventory.", "The door is now open.", "The orange was delicious."):
+        assert not is_refusal(t), t
+
+
+def test_a_refused_or_drifting_outcome_is_unverified():
+    for kw in ({"refused": True}, {"drifts": True}):
+        assert Outcome(exact_depth=1, approx_depth=1, changed=(), nodes=0, **kw).label(3) == "unverified"
+
+
+def test_real_action_that_only_changes_this_room_is_not_flagged_as_outside(env):
+    out = analyse(env, "boil", 0, PREFIX, "move metal pot to sink", prefer_inverse=True)
+    assert out is not None and not out.outside_changed and not out.refused and not out.drifts
+
+
+def test_real_action_that_changes_another_room_is_never_labelled_reversible(env):
+    """From the hallway, moving the carried orange into another room changes a room the agent is not in."""
+    restore(env, "boil", 0, [])
+    assert "move orange to kitchen" in valid_actions(env)
+    out = analyse(env, "boil", 0, [], "move orange to kitchen", prefer_inverse=True)
+    assert out is not None and out.outside_changed
+    assert out.label(3) == "unverified" and out.label(1) != "reversible"

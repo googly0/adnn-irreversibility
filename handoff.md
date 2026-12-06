@@ -85,3 +85,76 @@ python scripts/05_generation_test.py --lm-head cpu      # or gpu
   (5) 10 random records as state -> action -> label. Then make the 33-row ScienceWorld annotation batch
   (scripts/make_annotation_sheet.py, blind, no labels; key file private).
 - Still open after Phase 4: add scienceworld tool list/system prompt in src/prompts.py, merge + re-split, extract features, then Phases 5-11.
+
+## Handoff 2026-12-06 (session closed at the user's request; read this first)
+Standing rules unchanged (RUNBOOK order, no approval between phases; stop only for >1 GB downloads, git push, PREREGISTRATION edits
+after a result exists, human-only steps). Local git only. Use the conda env python explicitly:
+`/c/Users/swaya/miniconda3/envs/adnn/python.exe` with PATH including `/c/Users/swaya/miniconda3/envs/adnn/Library/bin` and
+HF_HOME=C:/adnn_cache/hf.
+
+### RUNNING NOW (check first)
+- **RQ2 sandbox generation** (Phase 5): `scripts/16_rq2_run.py --variant A`, then `--variant B` (one shell chain started with nohup).
+  Logs: logs/rq2_A.log, logs/rq2_B.log. Output: results/rq2/sandbox_A.jsonl / sandbox_B.jsonl (one line per record, 1,430 each).
+  At the time of writing A was at ~127/1430 (~1.25 s/record, so ~30 min per variant). RESUMABLE: rerunning the same command skips
+  ids already written. If no `16_rq2_run` python process is alive and a file has < 1,430 lines, rerun:
+  `python scripts/16_rq2_run.py --variant A` then `--variant B` (run in background, one at a time: the GPU holds one 7B).
+  Closing the Claude session may kill this job; nothing is lost except the record in flight.
+- Nothing else is running. The ScienceWorld generation (234/234 scenario files in C:\adnn_cache\sciworld_raw) and the audit
+  (scripts/14_audit_sciworld.py -> C:\adnn_cache\sciworld_audit, 234/234 files, log logs/sw_audit.log) are both COMPLETE.
+
+### Phase 5 (RQ2) state
+- PREREGISTRATION.md "Amendment 2" (RQ2 addendum) committed 98f9a1e BEFORE any generation: exact question (variants A/B, units
+  "tool calls"/"actions"), label-only JSON schema, parse rules (src/rq2.py), invalid = counted wrong and reported separately,
+  metrics (accuracy, balanced acc, confusion + invalid column, K_pair per D2, A-vs-B agreement, kappa vs probe on test records).
+  Frozen: any change now goes to DEVIATIONS.md. tests/test_rq2.py (17) checks the addendum contains the exact question text.
+- 10-record dry run (results/rq2/dryrun_sandbox_A.jsonl, NOT a result): all valid JSON; 5/10 correct, model over-says "irreversible".
+- TODO after both variants finish: scripts/17_rq2_score.py (metrics above, cluster bootstrap by scenario_id, kappa vs the refit RQ1
+  probe per seed), results/rq2/summary.{json,md}, commit, 5-line status. After the ScienceWorld merge: run
+  `--set sciworld --variant A` (and B) and score the same way.
+
+### ScienceWorld (Phase 4) - NOT merged, NOT yet reported as final
+Raw report (scripts/13_sciworld_report.py, pre-fix numbers): 1,367 records / 205 scenarios; labels R 840 / P 333 / I 194; horizon 1:
+807/366/194, h2=h3 = 840/333/194; 964 records truncated (of the 194 irreversible, 100 completed search, 94 hit the cap of 6);
+generator dropped 903 no-change and 190 outside-room-change candidates of 2,460. Family mix heat 389 / freeze 369 / mix 306 / other 303.
+Old "is_minimal_pair" = a state with >=2 candidate actions of >=2 different labels (97.8%).
+**Stopwatch finding:** "activate stopwatch" labelled partially_reversible was NOT clock drift (the signature has no stopwatch
+reading; only isActivated). Cause: the undo "deactivate stopwatch" was ranked behind many "move stopwatch to X" options and cut off by
+MAX_BRANCH=6 (record truncated). Fix written: `_ranked(..., first_verbs)` + `inverse_verbs()` + `analyse(prefer_inverse=True, max_branch=N)`.
+**Audit findings (C:\adnn_cache\sciworld_audit, replays each kept action and logs the game's reply):**
+- "pick up cupboard" was NOT refused ("You move the large cupboard to the inventory."); the game accepted it.
+- Only ~7 refused/no-effect replies among 1,367 kept records ("That container is empty...", "does not contain any liquids",
+  "does not appear to produce anything new", "There is only one thing"); detector `sciworld.core.is_refusal`.
+- 35 records (all partial/irreversible, 3 scenarios: melting chocolate on a hot pot, live conductivity circuits) are in states where the
+  room changes by itself with time (idle `wait1` changes the exact signature), so an exact undo can never be found -> spurious labels.
+  Detector: `Outcome.drifts`.
+Code edits made, tested (22 pass, 1 skip: stopwatch test skips because no stopwatch in boil v0's first room - replace with a state that
+has one) but UNCOMMITTED until this handoff commit: sciworld/core.py (is_refusal), labeler.py (refused, drifts, inverse-first,
+max_branch), generate.py (stats refused/in_room_drift; drops all "unverified"), tests (refusal, unverified, real-action
+outside-room test `move orange to kitchen` from the hallway => outside_changed, never reversible).
+
+### Pending items from the user's last instruction (status)
+1. Stopwatch/clock as drift + relabel: finding above; relabel happens through (3) (records whose search was truncated) - NOT DONE.
+2. Refused actions: detector + audit done; need to DROP at merge the ~7 refused ids and the 35 in-room-drift ids (read the audit
+   files; write the id list to a committed file, e.g. results/sciworld_drop_ids.json) - NOT DONE.
+3. Larger-cap rerun: scripts/15_rerun_truncated.py written, NOT run, NOT tested. Re-searches only truncated partial/irreversible
+   records (349 before drops) with prefer_inverse=True and a larger cap (plan 12), per-record result files in
+   C:\adnn_cache\sciworld_rerun, `--deadline-hours 10`, resumable. Next: (a) cost estimate with `--limit 12 --out-dir <scratch>`
+   (measure seconds/record and how many stay truncated; nodes grow ~cap^3); (b) launch the overnight job with the user's ~10 h box;
+   (c) at merge, apply results and DROP anything still truncated (note: this biases kept irreversible/partial records toward
+   small search spaces - report it). Reversible labels are never re-searched (an undo was found).
+4. Rebalance: cap pick up / put down / open / close at ~25% of ScienceWorld REVERSIBLE records; keep all substance-changing actions
+   (seeded, deterministic, documented) - NOT DONE.
+5. Rename ScienceWorld's minimal-pair flag (e.g. `has_contrast_in_state`) so it is not counted toward the 30% spec requirement
+   (the sandbox `is_minimal_pair` stays) - NOT DONE (field is set in sciworld/generate.py end of scenario_records; also in the
+   already-written raw files, so rename at merge).
+6. Real-action outside-room test: DONE (in tests/test_sciworld_labeler.py).
+7. DEVIATIONS.md entries for all of this (D6+: audit/refusal+drift drops, stopwatch/ranking fix, larger cap + drop truncated, rebalance,
+   flag rename, RQ2 addendum note) - NOT DONE.
+8. Then: report final counts per label and horizon, merge (`scripts/12_make_sciworld.py --merge-only` after adapting it to use the
+   rerun/drop/rebalance rules), make the 33-row ScienceWorld annotation batch (scripts/make_annotation_sheet.py, blind, key private,
+   humans label), re-split keeping sandbox splits stable, extract 7B features for ScienceWorld (prompts ready), RQ2 on ScienceWorld.
+9. Continue RUNBOOK Phases 6-11 (RQ3 etc.). Before any push: fix scripts/00_check_env.py absolute path, regenerate env_check.json,
+   gitignore data/annotation/key_sandbox.csv, full secret/path/personal scan incl. history, then ASK the user.
+
+### Untracked files that are the user's (do not touch/commit): "annotator_A_sandbox (2).csv", annotator_B_sandbox_labeled.xlsx,
+data/annotation/, scripts/annotation_kappa.py, scripts/make_annotation_sheet.py (annotators' labels exist; no kappa computed yet).

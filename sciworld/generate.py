@@ -82,8 +82,9 @@ def scenario_records(env, task: str, variation: int, prefix: list[str]) -> tuple
         if out is None:
             stats["no_change"] += 1
             continue
-        if out.outside_changed:
-            stats["outside_room_change"] += 1
+        if out.outside_changed or out.refused or out.drifts:
+            for flag, key in ((out.outside_changed, "outside_room_change"), (out.refused, "refused"), (out.drifts, "in_room_drift")):
+                stats[key] = stats.get(key, 0) + int(flag)
             continue
         verb, target = split_action(a)
         recs.append({

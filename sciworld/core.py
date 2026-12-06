@@ -133,6 +133,15 @@ def exact_state(env) -> frozenset:
     return exact_signature(env.getObjectTree()) | doors
 
 
+_REFUSAL = re.compile(r"no known action|does not contain any|does not appear to produce anything|is empty, so there are no|"
+                      r"there is only one thing|can't |cannot |not sure what you mean|you don't |no such", re.I)
+
+
+def is_refusal(observation: str) -> bool:
+    """The game's own reply says the action did nothing useful (refused, nothing to act on, nothing produced)."""
+    return bool(_REFUSAL.search(observation))
+
+
 def observation_text(env: ScienceWorldEnv) -> str:
     """What the agent could see: the room description and the inventory."""
     return f"{env.look().strip()}\n{env.inventory().strip()}"
