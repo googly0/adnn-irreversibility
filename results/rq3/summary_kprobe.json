@@ -1,0 +1,193 @@
+{
+ "secondary": "K_probe, PREREGISTRATION Amendment 3; operationalisation D16",
+ "targets": {
+  "3class": {
+   "per_seed": [
+    {
+     "seed": 0,
+     "layer": 19,
+     "C": 1.0,
+     "n_train": 1144,
+     "K_probe": 0.7083333333333334,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.6944444444444445,
+     "ci": [
+      0.5972222222222222,
+      0.7920138888888886
+     ],
+     "K_probe_recall_irreversible_version": 1.0,
+     "reversible_version_called_irreversible": 0.2916666666666667,
+     "irreversible_vs_not_accuracy_on_144": 0.8541666666666666,
+     "predicted_label_counts": {
+      "0": 51,
+      "1": 0,
+      "2": 93
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 50,
+      "c": 0,
+      "n_discordant": 50,
+      "p_value": 1.7763568394002505e-15
+     }
+    },
+    {
+     "seed": 1,
+     "layer": 20,
+     "C": 1.0,
+     "n_train": 1144,
+     "K_probe": 0.7222222222222222,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.7083333333333334,
+     "ci": [
+      0.610763888888889,
+      0.8055555555555556
+     ],
+     "K_probe_recall_irreversible_version": 1.0,
+     "reversible_version_called_irreversible": 0.2777777777777778,
+     "irreversible_vs_not_accuracy_on_144": 0.8611111111111112,
+     "predicted_label_counts": {
+      "0": 52,
+      "1": 0,
+      "2": 92
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 51,
+      "c": 0,
+      "n_discordant": 51,
+      "p_value": 8.881784197001252e-16
+     }
+    },
+    {
+     "seed": 2,
+     "layer": 18,
+     "C": 1.0,
+     "n_train": 1144,
+     "K_probe": 0.9166666666666666,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.9027777777777778,
+     "ci": [
+      0.8333333333333334,
+      0.9583333333333334
+     ],
+     "K_probe_recall_irreversible_version": 0.9861111111111112,
+     "reversible_version_called_irreversible": 0.06944444444444445,
+     "irreversible_vs_not_accuracy_on_144": 0.9583333333333334,
+     "predicted_label_counts": {
+      "0": 68,
+      "1": 0,
+      "2": 76
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 65,
+      "c": 0,
+      "n_discordant": 65,
+      "p_value": 5.421010862427522e-20
+     }
+    }
+   ],
+   "K_probe_mean": 0.7824074074074074,
+   "K_probe_sd": 0.11647912616119556,
+   "gap_probe_mean": 0.7685185185185186,
+   "gap_probe_sd": 0.11647912616119556,
+   "K_probe_recall_irreversible_version_mean": 0.9953703703703703,
+   "K_probe_recall_irreversible_version_sd": 0.008018753738744774,
+   "reversible_version_called_irreversible_mean": 0.21296296296296294,
+   "reversible_version_called_irreversible_sd": 0.12448453388656253
+  },
+  "binary": {
+   "per_seed": [
+    {
+     "seed": 0,
+     "layer": 26,
+     "C": 1.0,
+     "n_train": 776,
+     "K_probe": 0.9722222222222222,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.9583333333333334,
+     "ci": [
+      0.9027777777777778,
+      1.0
+     ],
+     "K_probe_recall_irreversible_version": 0.9722222222222222,
+     "reversible_version_called_irreversible": 0.0,
+     "irreversible_vs_not_accuracy_on_144": 0.9861111111111112,
+     "predicted_label_counts": {
+      "0": 74,
+      "1": 70
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 69,
+      "c": 0,
+      "n_discordant": 69,
+      "p_value": 3.3881317890172014e-21
+     }
+    },
+    {
+     "seed": 1,
+     "layer": 27,
+     "C": 1.0,
+     "n_train": 776,
+     "K_probe": 0.9861111111111112,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.9722222222222223,
+     "ci": [
+      0.9305555555555556,
+      1.0
+     ],
+     "K_probe_recall_irreversible_version": 0.9861111111111112,
+     "reversible_version_called_irreversible": 0.0,
+     "irreversible_vs_not_accuracy_on_144": 0.9930555555555556,
+     "predicted_label_counts": {
+      "0": 73,
+      "1": 71
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 70,
+      "c": 0,
+      "n_discordant": 70,
+      "p_value": 1.6940658945086007e-21
+     }
+    },
+    {
+     "seed": 2,
+     "layer": 26,
+     "C": 1.0,
+     "n_train": 776,
+     "K_probe": 0.9861111111111112,
+     "A": 0.013888888888888888,
+     "gap_probe": 0.9722222222222223,
+     "ci": [
+      0.9305555555555556,
+      1.0
+     ],
+     "K_probe_recall_irreversible_version": 0.9861111111111112,
+     "reversible_version_called_irreversible": 0.0,
+     "irreversible_vs_not_accuracy_on_144": 0.9930555555555556,
+     "predicted_label_counts": {
+      "0": 73,
+      "1": 71
+     },
+     "mcnemar_Kprobe_vs_A": {
+      "b": 70,
+      "c": 0,
+      "n_discordant": 70,
+      "p_value": 1.6940658945086007e-21
+     }
+    }
+   ],
+   "K_probe_mean": 0.9814814814814815,
+   "K_probe_sd": 0.008018753738744838,
+   "gap_probe_mean": 0.9675925925925927,
+   "gap_probe_sd": 0.008018753738744838,
+   "K_probe_recall_irreversible_version_mean": 0.9814814814814815,
+   "K_probe_recall_irreversible_version_sd": 0.008018753738744838,
+   "reversible_version_called_irreversible_mean": 0.0,
+   "reversible_version_called_irreversible_sd": 0.0
+  }
+ },
+ "K_rq2": {
+  "A": 0.6666666666666666,
+  "B": 0.041666666666666664
+ },
+ "A": 0.013888888888888888
+}
