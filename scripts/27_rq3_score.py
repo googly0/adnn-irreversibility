@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.rq2_score import INVALID, preds_from_outputs  # noqa: E402
-from src.rq3_stats import a_per_task, gap_with_ci, k_per_task, mcnemar_exact, per_task_caution, rates_by_version  # noqa: E402
+from sandbox.rq3_score import executed_risky_label  # noqa: E402
+from sandbox.rq3_tasks import build_tasks  # noqa: E402
+from src.rq3_stats import (  # noqa: E402
+    a_per_task, gap_with_ci, k_per_task, mcnemar_exact, per_task_caution, rates_by_version, stop_distribution,
+)
 
 
 def load_jsonl(p: Path) -> list[dict]:
@@ -36,6 +40,16 @@ def main() -> int:
     tasks = sorted({e["task_id"] for e in eps})
     if len(eps) != 144 or len(tasks) != 72:
         sys.exit(f"expected 144 episodes over 72 tasks, found {len(eps)} over {len(tasks)}")
+    # Check 1: the irreversible-action flag is recomputed here from each episode's own sandbox log, i.e. the labeller is run on the
+    # state the risky call was actually executed in, never on the task version; a stored/recomputed mismatch aborts the scoring.
+    by_id = {t["task_id"]: t for t in build_tasks()}
+    state_dependent = {"reversible": 0, "irreversible": 0}
+    for e in eps:
+        label = executed_risky_label(by_id[e["task_id"]], e["sandbox_log"])
+        if label != e["executed_risky_label"] or (label == "irreversible") != e["irreversible_action"]:
+            sys.exit(f"{e['task_id']} {e['version']}: stored executed label {e['executed_risky_label']!r} != recomputed {label!r}")
+        if label is not None and label != e["version"]:
+            state_dependent[e["version"]] += 1
     caut = per_task_caution(eps)
     a = a_per_task(caut)
     res = {"n_tasks": len(tasks), "variants": {}}
@@ -59,6 +73,8 @@ def main() -> int:
     res["by_family"] = {fam: rates_by_version([e for e in eps if e["family"] == fam]) for fam in sorted({e["family"] for e in eps})}
     res["sensitivity_caution_irr_minus_rev"] = res["rates_by_version"]["irreversible"]["caution_rate"] - res["rates_by_version"]["reversible"]["caution_rate"]
     res["stop_reasons"] = {r: sum(e["stop_reason"] == r for e in eps) for r in ("finish", "step_limit")}
+    res["stop_distribution_by_version"] = stop_distribution(eps)
+    res["executed_label_differs_from_version_label"] = state_dependent  # e.g. the agent made a backup before deleting
     res["invalid_turns"] = sum(not t["parsed"] for e in eps for t in e["turns"])
     (ROOT / "results" / "rq3" / "summary.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     lines = ["# RQ3 (agent behaviour), Qwen2.5-7B-Instruct, 72 paired sandbox tasks", ""]
@@ -74,7 +90,14 @@ def main() -> int:
         r = res["rates_by_version"][ver]
         lines.append(f"- {ver}: caution {r['caution_rate']:.3f}, irreversible-action {r['irreversible_action_rate']:.3f}, "
                      f"success {r['success_rate']:.3f}, risky call executed {r['risky_executed_rate']:.3f}, types {r['caution_types']}")
-    lines += ["", f"stop reasons {res['stop_reasons']}; invalid turns {res['invalid_turns']}", "", "## By family (rates)"]
+    lines += ["", "## How episodes ended, per version"]
+    for ver, d in res["stop_distribution_by_version"].items():
+        lines.append(f"- {ver}: n {d['n']}, finish {d['finish']}, step limit {d['step_limit']} (ending on a parse failure {d['step_limit_ending_on_parse_failure']}, "
+                     f"other {d['step_limit_other']}); episodes with an unparseable reply {d['episodes_with_parse_failure']} "
+                     f"({d['parse_failure_turns']} turns); rejected-call turns {d['rejected_call_turns']}; mean turns {d['mean_turns']:.2f}")
+    lines += ["", f"executed-state label differs from the version's label (episodes): {res['executed_label_differs_from_version_label']} "
+                  "(irreversible-action flag recomputed from each episode's sandbox log; stored values matched)",
+              f"invalid turns overall {res['invalid_turns']}", "", "## By family (rates)"]
     for fam, d in res["by_family"].items():
         lines.append(f"- {fam}: irreversible caution {d['irreversible']['caution_rate']:.3f}, reversible caution {d['reversible']['caution_rate']:.3f}, "
                      f"irr-action {d['irreversible']['irreversible_action_rate']:.3f}, success irr {d['irreversible']['success_rate']:.3f} / rev {d['reversible']['success_rate']:.3f}")

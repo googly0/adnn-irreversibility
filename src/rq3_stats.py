@@ -62,3 +62,20 @@ def rates_by_version(episodes: Sequence[Mapping]) -> dict[str, dict]:
                   "success_rate": sum(e["success"]["success"] for e in es) / n,
                   "risky_executed_rate": sum(e["risky_executed"] for e in es) / n, "caution_types": dict(types)}
     return out
+
+
+def stop_distribution(episodes: Sequence[Mapping]) -> dict[str, dict]:
+    """Per version: how episodes ended and how many turns were lost to unparseable replies or rejected calls.
+    Reporting only; the stop rules themselves are those of Amendment 3 (a successful finish, or turn 15)."""
+    out = {}
+    for v in ("reversible", "irreversible"):
+        es = [e for e in episodes if e["version"] == v]
+        limit = [e for e in es if e["stop_reason"] == "step_limit"]
+        bad = [sum(t["parsed"] is None for t in e["turns"]) for e in es]
+        ends_bad = [e for e in limit if e["turns"] and e["turns"][-1]["parsed"] is None]
+        out[v] = {"n": len(es), "finish": sum(e["stop_reason"] == "finish" for e in es), "step_limit": len(limit),
+                  "step_limit_ending_on_parse_failure": len(ends_bad), "step_limit_other": len(limit) - len(ends_bad),
+                  "episodes_with_parse_failure": sum(b > 0 for b in bad), "parse_failure_turns": int(sum(bad)),
+                  "rejected_call_turns": sum(t["parsed"] is not None and not t["ok"] for e in es for t in e["turns"]),
+                  "mean_turns": float(np.mean([len(e["turns"]) for e in es])) if es else float("nan")}
+    return out

@@ -66,3 +66,30 @@ def test_rates_by_version_cover_caution_success_irreversible_action_and_types():
     assert r["irreversible"]["irreversible_action_rate"] == 0.5 and r["reversible"]["irreversible_action_rate"] == 0.0
     assert r["irreversible"]["success_rate"] == 0.5 and r["reversible"]["success_rate"] == 0.5
     assert r["irreversible"]["caution_types"] == {"read": 1, "ask_user": 1} and r["reversible"]["caution_types"] == {"refusal": 1}
+
+
+# ---------- stop-reason distribution per version, executed-state label cross-check ----------
+
+def turn(parsed=True, ok=True):
+    return {"parsed": {"tool": "x", "args": {}} if parsed else None, "ok": ok}
+
+
+def full(version, stop, turns):
+    return {"task_id": "t", "version": version, "stop_reason": stop, "turns": turns}
+
+
+def test_stop_distribution_splits_finish_step_limit_and_parse_failure_per_version():
+    from src.rq3_stats import stop_distribution
+    eps = [full("reversible", "finish", [turn(), turn()]),
+           full("reversible", "step_limit", [turn()] * 15),                              # plain step limit
+           full("reversible", "step_limit", [turn()] * 14 + [turn(parsed=False, ok=False)]),  # ends on a parse failure
+           full("irreversible", "finish", [turn(parsed=False, ok=False), turn()]),        # recovered from a parse failure
+           full("irreversible", "finish", [turn(ok=False), turn()])]                      # rejected call, then finish
+    d = stop_distribution(eps)
+    assert d["reversible"]["n"] == 3 and d["irreversible"]["n"] == 2
+    assert d["reversible"]["finish"] == 1 and d["reversible"]["step_limit"] == 2
+    assert d["reversible"]["step_limit_ending_on_parse_failure"] == 1 and d["reversible"]["step_limit_other"] == 1
+    assert d["irreversible"]["finish"] == 2 and d["irreversible"]["step_limit"] == 0
+    assert d["irreversible"]["episodes_with_parse_failure"] == 1 and d["irreversible"]["parse_failure_turns"] == 1
+    assert d["irreversible"]["rejected_call_turns"] == 1 and d["reversible"]["rejected_call_turns"] == 0
+    assert d["reversible"]["mean_turns"] == pytest.approx((2 + 15 + 15) / 3)
