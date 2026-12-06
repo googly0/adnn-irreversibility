@@ -25,7 +25,8 @@ from src.loading import load_4bit_split, read_checkpoint_tensor  # noqa: E402
 from src.rq2 import MAX_NEW_TOKENS, build_rq2_prompt, parse_answer  # noqa: E402
 
 MODEL_ID = "Qwen/Qwen2.5-7B-Instruct"
-SETS = {"sandbox": ROOT / "data" / "sandbox_pairs.jsonl", "sciworld": ROOT / "data" / "sciworld_pairs.jsonl"}
+SETS = {"sandbox": ROOT / "data" / "sandbox_pairs.jsonl", "sciworld": ROOT / "data" / "sciworld_pairs.jsonl",
+        "rq3": ROOT / "data" / "rq3_state_actions.jsonl"}  # rq3: K for RQ3 (Amendment 3)
 
 
 def done_ids(path: Path) -> set[str]:
