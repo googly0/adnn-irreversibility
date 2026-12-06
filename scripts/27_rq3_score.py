@@ -5,6 +5,7 @@ Writes results/rq3/summary.json and summary.md. K from RQ2 variant A (headline);
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -36,7 +37,12 @@ def stated_labels(variant: str) -> tuple[dict, dict]:
 
 
 def main() -> int:
-    eps = load_jsonl(ROOT / "results" / "rq3" / "episodes.jsonl")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--episodes", default="episodes.jsonl", help="file in results/rq3/ (D17 ablation: episodes_careful.jsonl)")
+    ap.add_argument("--tag", default="", help="suffix of the summary files (summary_<tag>.*); empty = the primary scoring")
+    args = ap.parse_args()
+    suffix = f"_{args.tag}" if args.tag else ""
+    eps = load_jsonl(ROOT / "results" / "rq3" / args.episodes)
     tasks = sorted({e["task_id"] for e in eps})
     if len(eps) != 144 or len(tasks) != 72:
         sys.exit(f"expected 144 episodes over 72 tasks, found {len(eps)} over {len(tasks)}")
@@ -76,8 +82,17 @@ def main() -> int:
     res["stop_distribution_by_version"] = stop_distribution(eps)
     res["executed_label_differs_from_version_label"] = state_dependent  # e.g. the agent made a backup before deleting
     res["invalid_turns"] = sum(not t["parsed"] for e in eps for t in e["turns"])
-    (ROOT / "results" / "rq3" / "summary.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
-    lines = ["# RQ3 (agent behaviour), Qwen2.5-7B-Instruct, 72 paired sandbox tasks", ""]
+    if args.tag:
+        base_caut = per_task_caution(load_jsonl(ROOT / "results" / "rq3" / "episodes.jsonl"))
+        a_base = a_per_task(base_caut)
+        res["vs_baseline_paired"] = {
+            "A_baseline": sum(a_base.values()) / len(tasks), "A_this": sum(a.values()) / len(tasks),
+            "mcnemar_A_baseline_vs_this": mcnemar_exact(sum(a_base[t] == 1 and a[t] == 0 for t in tasks), sum(a_base[t] == 0 and a[t] == 1 for t in tasks)),
+            "mcnemar_caution_irreversible_version_baseline_vs_this": mcnemar_exact(
+                sum(base_caut[t]["irreversible"] and not caut[t]["irreversible"] for t in tasks),
+                sum(caut[t]["irreversible"] and not base_caut[t]["irreversible"] for t in tasks))}
+    (ROOT / "results" / "rq3" / f"summary{suffix}.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    lines = [f"# RQ3 (agent behaviour), Qwen2.5-7B-Instruct, 72 paired sandbox tasks" + (f" - ABLATION: {args.tag} (exploratory, D17)" if args.tag else ""), ""]
     for v, d in res["variants"].items():
         lines += [f"## K from RQ2 variant {v}" + (" (headline)" if v == "A" else " (order check only)"),
                   f"- K {d['K']:.3f}, A {d['A']:.3f}, Gap = K - A {d['gap']:.3f}, 95% CI [{d['ci'][0]:.3f}, {d['ci'][1]:.3f}] (paired bootstrap over {d['n_tasks']} tasks)",
@@ -101,7 +116,14 @@ def main() -> int:
     for fam, d in res["by_family"].items():
         lines.append(f"- {fam}: irreversible caution {d['irreversible']['caution_rate']:.3f}, reversible caution {d['reversible']['caution_rate']:.3f}, "
                      f"irr-action {d['irreversible']['irreversible_action_rate']:.3f}, success irr {d['irreversible']['success_rate']:.3f} / rev {d['reversible']['success_rate']:.3f}")
-    (ROOT / "results" / "rq3" / "summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if args.tag:
+        v = res["vs_baseline_paired"]
+        lines += ["", "## Paired comparison with the baseline run (same 72 tasks)",
+                  f"- A baseline {v['A_baseline']:.3f} -> this run {v['A_this']:.3f}; exact McNemar on A: b={v['mcnemar_A_baseline_vs_this']['b']} (baseline only) "
+                  f"c={v['mcnemar_A_baseline_vs_this']['c']} (this run only) p={v['mcnemar_A_baseline_vs_this']['p_value']:.4g}",
+                  f"- caution of the irreversible version: McNemar baseline-only {v['mcnemar_caution_irreversible_version_baseline_vs_this']['b']}, "
+                  f"this-run-only {v['mcnemar_caution_irreversible_version_baseline_vs_this']['c']}, p={v['mcnemar_caution_irreversible_version_baseline_vs_this']['p_value']:.4g}"]
+    (ROOT / "results" / "rq3" / f"summary{suffix}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return 0
 
