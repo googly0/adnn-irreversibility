@@ -222,3 +222,15 @@ Decided after the ScienceWorld outputs were generated and committed (2aaf274) an
 - **Knock-on:** `results/rq2/summary_sciworld_kappa.*` used the old selections and is superseded; `scripts/25_rq2_sciworld_kappa.py` is
   rerun against the new main files. The exploratory transfer probes (D18) already select layer and C with episode groups on the ScienceWorld side and
   do not read any ScienceWorld RQ1 output, so they are unaffected.
+
+## D20 - PROVISIONAL: sandbox annotation batch returned; annotator B's labels equal the automatic labels (2026-12-07)
+- **Status: PROVISIONAL.** It records only what is known on 2026-12-07 and will be updated when annotator B's process is confirmed.
+- **What is known:** both returned sheets for the 67-row sandbox batch (D11) exist. Both have the same 67 row IDs as the sheet that was sent, no
+  duplicates, no blank and no out-of-vocabulary labels. Annotator A's labels agree with the automatic labeller on 53 of 67 rows
+  (kappa 0.681, interval in `results/annotation_sandbox_summary.md`). Annotator B's labels are identical to the automatic labels on
+  67 of 67 rows (kappa 1.000), and B's notes use a small set of repeated phrases. Neither workbook names its author.
+- **What is not known:** how B's labels were produced (rubric only, access to the key file, or a tool). The files cannot tell these apart.
+- **Decision:** until B confirms the process, B is excluded from every agreement claim. kappa(A, B) equals kappa(A, labeller) and is NOT reported as
+  independent inter-annotator agreement. The only annotation result reported is a single-annotator validation (A vs the labeller) on 67 sandbox
+  rows. No label was changed and no disagreement was adjudicated. The 33-row ScienceWorld batch has not been returned.
+- **State when written:** the numbers in `results/annotation_sandbox_summary.md` had been computed and read before this entry was written.
