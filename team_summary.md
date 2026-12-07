@@ -115,7 +115,7 @@ Single-annotator validation (A vs gold), `scripts/annotation_kappa.py` with an i
 **Running now (as of writing)**
 | PID | What | Notes |
 |---|---|---|
-| 37744 | `scripts/22_rq1_sciworld.py`, episode-grouped ScienceWorld RQ1 (D19) | detached (WMI), below-normal priority; log `logs/rq1_sciworld_episode.log`; resumable |
+| 34512 | `scripts/22_rq1_sciworld.py`, episode-grouped ScienceWorld RQ1 (D19) | detached (WMI), below-normal priority; log `logs/rq1_sciworld_episode.log`; resumable |
 | 38864 | `scripts/26_rq1_transfer.py`, exploratory sandbox↔ScienceWorld transfer (D18) | NOT resumable (writes only at the end); does not read any ScienceWorld RQ1 file |
 
 **Resume commands** (also in `handoff.md`; both need `HF_HOME=C:\adnn_cache\hf`)
