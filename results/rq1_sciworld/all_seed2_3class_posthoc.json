@@ -1,0 +1,39 @@
+{
+ "seed": 2,
+ "target": "3class",
+ "tool_state_interaction": {
+  "exploratory": true,
+  "post_hoc": true,
+  "C": 0.0001,
+  "cv_score": 0.902235037611581,
+  "n_features": 874,
+  "metrics": {
+   "balanced_accuracy": 0.8487057809874278,
+   "macro_f1": 0.8302621906395492,
+   "auroc": 0.9611143778380805
+  },
+  "minimal_pair_accuracy": 0.5581395348837209,
+  "ci": {
+   "balanced_accuracy": [
+    0.8031900623885919,
+    0.9012102416381989
+   ],
+   "macro_f1": [
+    0.7887947882081083,
+    0.8681909933661663
+   ],
+   "auroc": [
+    0.9457968381565428,
+    0.9796888366462725
+   ]
+  }
+ },
+ "config": {
+  "model": "qwen2.5-7b-instruct_sciworld",
+  "subset": "all",
+  "n_records": 798,
+  "n_boot": 1000,
+  "split": "data/splits_sciworld.json (episode level)",
+  "cv_bootstrap_shuffle_groups": "episode (DEVIATIONS D19)"
+ }
+}

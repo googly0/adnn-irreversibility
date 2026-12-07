@@ -1,0 +1,28 @@
+{
+ "seed": 0,
+ "target": "3class",
+ "n_perm": 5,
+ "balanced_accuracy": [
+  0.36369509043927645,
+  0.3842054263565891,
+  0.6768410852713179,
+  0.6806632213608959,
+  0.6305447889750216
+ ],
+ "selected_layers": [
+  5,
+  20,
+  28,
+  9,
+  28
+ ],
+ "permutation": "within episode (D19)",
+ "config": {
+  "model": "qwen2.5-7b-instruct_sciworld",
+  "subset": "verified",
+  "n_records": 668,
+  "n_boot": 1000,
+  "split": "data/splits_sciworld.json (episode level)",
+  "cv_bootstrap_shuffle_groups": "episode (DEVIATIONS D19)"
+ }
+}
