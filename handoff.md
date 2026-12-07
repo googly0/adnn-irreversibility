@@ -196,6 +196,7 @@ No (task, variation) pair is on both sides of any split: 31 train / 8 test pairs
   STAGE ORDER (outer loop = stage, inner = subset): main (verified, all) -> control -> posthoc -> shuffle (verified, all). Implemented with
   the existing --stages main control posthoc shuffle option; scripts/22_rq1_sciworld.py unchanged. Finished files are skipped on rerun.
   If PID 34512 is gone and ls results/rq1_sciworld is incomplete, run the resume command below (it already has the stage order).
+  STATUS 2026-12-07 13:31 IST: PID 34512 alive (BelowNormal); results/rq1_sciworld 44/48 (main, control, posthoc 12/12 each; shuffle 8/12, missing = all-subset shuffle seeds 1 and 2, 3-class and binary); all 44 committed (last: afbe25b). PID 38864 finished; results/rq1_transfer.json committed (a51aff6). Not yet done: rerun scripts/25_rq2_sciworld_kappa.py after the last file.
 
 **Within-episode shuffle is nearly always effective:** share of TRAIN episodes with more than one label (verified 3-class 100 / 96.8 / 96.8 %, verified binary 96.8 / 93.5 / 93.5 %, all-records 100 % for seeds 0 / 1 / 2); 97-100 % of train rows sit in such episodes.
 

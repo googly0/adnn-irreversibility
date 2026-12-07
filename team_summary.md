@@ -110,13 +110,13 @@ Single-annotator validation (A vs gold), `scripts/annotation_kappa.py` with an i
 - `results/rq2/summary_sciworld_kappa.json` / `.md` (κ(stated, probe) for ScienceWorld, D12/D18) used those superseded layer selections, so it is superseded too. It will be recomputed (`scripts/25_rq2_sciworld_kappa.py`) after the rerun. No ScienceWorld κ(stated, probe) number is quoted in this summary.
 - Reason (DEVIATIONS.md D19): the split was by episode, but the CV folds, bootstrap clusters and shuffle control used `scenario_id`; scenarios of one episode are near-duplicates, so selection could be optimistic and intervals too narrow. There is no train/test leakage.
 
-**Not available yet:** the episode-grouped ScienceWorld RQ1 results (NOT AVAILABLE: `results/rq1_sciworld/` is empty; the first file is still being computed); the transfer probes `results/rq1_transfer.json` (NOT AVAILABLE).
+**Status as of 2026-12-07 13:31 IST:** `results/rq1_sciworld/` holds 44 of 48 episode-grouped files (main 12/12, control 12/12, posthoc 12/12, shuffle 8/12; the 4 missing are the `all` subset shuffle files for seeds 1 and 2); all 44 are committed. The transfer probes finished and `results/rq1_transfer.json` is committed (a51aff6). The ScienceWorld kappa (`scripts/25_rq2_sciworld_kappa.py`) has not been rerun.
 
 **Running now (as of writing)**
 | PID | What | Notes |
 |---|---|---|
-| 34512 | `scripts/22_rq1_sciworld.py`, episode-grouped ScienceWorld RQ1 (D19) | detached (WMI), below-normal priority; log `logs/rq1_sciworld_episode.log`; resumable |
-| 38864 | `scripts/26_rq1_transfer.py`, exploratory sandbox↔ScienceWorld transfer (D18) | NOT resumable (writes only at the end); does not read any ScienceWorld RQ1 file |
+| 34512 | `scripts/22_rq1_sciworld.py`, episode-grouped ScienceWorld RQ1 (D19) | alive at 13:31 IST, below-normal priority; 44/48 files; log `logs/rq1_sciworld_episode.log`; resumable |
+| 38864 | `scripts/26_rq1_transfer.py`, exploratory sandbox↔ScienceWorld transfer (D18) | finished; `results/rq1_transfer.json` written and committed |
 
 **Resume commands** (also in `handoff.md`; both need `HF_HOME=C:\adnn_cache\hf`)
 ```powershell
